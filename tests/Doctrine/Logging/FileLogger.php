@@ -126,7 +126,7 @@ class FileLogger extends MonologLogger implements LoggerInterface
      */
     private static function getFinalFilename(string $directory, string $filename): string
     {
-        return dirname(__DIR__, 6).DIRECTORY_SEPARATOR.$directory.DIRECTORY_SEPARATOR.$filename;
+        return dirname(__DIR__, 3).DIRECTORY_SEPARATOR.$directory.DIRECTORY_SEPARATOR.$filename;
     }
 
     /**

@@ -18,8 +18,6 @@ declare(strict_types=1);
 
 namespace LongitudeOne\Spatial\PHP\Types;
 
-use Doctrine\DBAL\Types\Type;
-
 interface SpatialInterface
 {
     public const GEOGRAPHY = 'Geography';
