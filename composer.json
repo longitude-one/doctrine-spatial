@@ -113,12 +113,12 @@
     },
     "autoload": {
         "psr-4": {
-            "LongitudeOne\\Spatial\\": "lib/LongitudeOne/Spatial/"
+            "LongitudeOne\\Spatial\\": "lib/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "LongitudeOne\\Spatial\\Tests\\": "tests/LongitudeOne/Spatial/Tests/"
+            "LongitudeOne\\Spatial\\Tests\\": "tests/"
         }
     },
     "repositories" : [

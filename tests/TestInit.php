@@ -16,13 +16,6 @@
 
 declare(strict_types=1);
 
-use Composer\Autoload\ClassLoader;
-
-require __DIR__.'/../../../../vendor/autoload.php';
+require dirname(__DIR__).'/vendor/autoload.php';
 
 error_reporting(E_ALL);
-
-$loader = new ClassLoader();
-$loader->add('LongitudeOne\Spatial\Tests', __DIR__.'/../../..');
-$loader->add('Doctrine\Tests', __DIR__.'/../../../../vendor/doctrine/orm/tests');
-$loader->register();

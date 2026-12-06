@@ -20,7 +20,6 @@ namespace LongitudeOne\Spatial\Tests\PHP\Types\Geometry;
 
 use LongitudeOne\Spatial\Exception\InvalidValueException;
 use LongitudeOne\Spatial\PHP\Types\Geometry\Point;
-use LongitudeOne\Spatial\PHP\Types\Geometry\Point as GeometricPoint;
 use LongitudeOne\Spatial\Tests\DataProvider as LoDataProvider;
 use LongitudeOne\Spatial\Tests\Helper\PointHelperTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -44,7 +43,7 @@ class PointTest extends TestCase
      */
     public function testGetType(): void
     {
-        $geometricPoint = new GeometricPoint(0, 0);
+        $geometricPoint = new Point(0, 0);
 
         static::assertEquals('Point', $geometricPoint->getType());
     }
@@ -62,7 +61,7 @@ class PointTest extends TestCase
     #[DataProvider('goodGeodesicCoordinateProvider')]
     public function testGoodGeodesicCoordinate(float|int|string $longitude, float|int|string $latitude, float|int $expectedLongitude, float|int $expectedLatitude): void
     {
-        $geographicPoint = new GeometricPoint(0, 0);
+        $geographicPoint = new Point(0, 0);
         $geographicPoint->setLongitude($longitude);
         $geographicPoint->setLatitude($latitude);
 
@@ -113,7 +112,7 @@ class PointTest extends TestCase
     #[DataProvider('outOfRangeLatitudeProvider')]
     public function testOutOfRangeLatitudeConstructor(float|int|string $latitude): void
     {
-        $geometricPoint = new GeometricPoint(0, $latitude);
+        $geometricPoint = new Point(0, $latitude);
         static::assertNotEmpty($geometricPoint->getLatitude());
     }
 
@@ -127,7 +126,7 @@ class PointTest extends TestCase
     #[DataProvider('outOfRangeLongitudeProvider')]
     public function testOutOfRangeLongitudeConstructor(float|int|string $longitude): void
     {
-        $geometricPoint = new GeometricPoint($longitude, 0);
+        $geometricPoint = new Point($longitude, 0);
         static::assertNotEmpty($geometricPoint->getLongitude());
     }
 
@@ -141,7 +140,7 @@ class PointTest extends TestCase
     #[DataProvider('outOfRangeLatitudeProvider')]
     public function testOutOfRangeSetLatitude(float|int|string $latitude): void
     {
-        $point = new GeometricPoint(0, 0);
+        $point = new Point(0, 0);
         $this->expectException(InvalidValueException::class);
         $this->expectExceptionMessage(sprintf('Out of range latitude value, latitude must be between -90 and 90, got "%s".', $latitude));
         $point->setLatitude($latitude);
@@ -167,7 +166,7 @@ class PointTest extends TestCase
     #[DataProvider('outOfRangeLongitudeProvider')]
     public function testOutOfRangeSetLongitude(float|int|string $longitude): void
     {
-        $point = new GeometricPoint(0, 0);
+        $point = new Point(0, 0);
         $this->expectException(InvalidValueException::class);
         $this->expectExceptionMessage(sprintf('Out of range longitude value, longitude must be between -180 and 180, got "%s".', $longitude));
         $point->setLongitude($longitude);
@@ -188,7 +187,7 @@ class PointTest extends TestCase
      */
     public function testSetCoordinatesWithBigInteger(): void
     {
-        $point = new GeometricPoint(10, 10);
+        $point = new Point(10, 10);
         $point->setX('200');
         static::assertSame(200, $point->getX());
 
@@ -212,7 +211,7 @@ class PointTest extends TestCase
     #[DataProvider('tooBigLatitudeProvider')]
     public function testSetLatitudeWithBigInteger(float|int|string $latitude): void
     {
-        $point = new GeometricPoint(10, 10);
+        $point = new Point(10, 10);
 
         self::expectException(InvalidValueException::class);
         self::expectExceptionMessage(sprintf('Out of range latitude value, latitude must be between -90 and 90, got "%s".', $latitude));
@@ -240,7 +239,7 @@ class PointTest extends TestCase
     #[DataProvider('tooBigLongitudeProvider')]
     public function testSetLongitudeWithBigInteger(float|int|string $longitude): void
     {
-        $point = new GeometricPoint(10, 10);
+        $point = new Point(10, 10);
 
         self::expectException(InvalidValueException::class);
         self::expectExceptionMessage(sprintf('Out of range longitude value, longitude must be between -180 and 180, got "%s".', $longitude));
