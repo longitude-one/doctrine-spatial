@@ -10,6 +10,7 @@
 # Ignore documentation and quality tools
 /docs export-ignore
 /quality export-ignore
+/package.json export-ignore
 
 # Ignore Docker and local development files
 /docker export-ignore

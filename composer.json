@@ -28,6 +28,7 @@
         "doctrine/orm": "^3.6"
     },
     "require-dev": {
+        "ext-dom": "*",
         "monolog/monolog": "^3.0",
         "phpunit/phpunit": "^13.0",
         "phpunit/phpcov": "^13.0",
@@ -37,15 +38,51 @@
     "prefer-stable": true,
     "minimum-stability": "dev",
     "scripts": {
-        "quality": [
-            "quality/php-cs-fixer/vendor/bin/php-cs-fixer fix --config=quality/php-cs-fixer/.php-cs-fixer.php --allow-risky=yes",
-            "quality/php-stan/vendor/bin/phpstan analyse --configuration=quality/php-stan/php-stan.neon lib tests --error-format=table --no-progress --no-interaction --no-ansi --level=9 --memory-limit=256M",
-            "quality/php-mess-detector/vendor/bin/phpmd lib text quality/php-mess-detector/ruleset.xml",
-            "quality/php-mess-detector/vendor/bin/phpmd tests text quality/php-mess-detector/test-ruleset.xml",
-            "quality/php-code-sniffer/vendor/bin/phpcs --standard=quality/php-code-sniffer/phpcs.xml -s"
+        "audit-dependencies": [
+            "@composer audit",
+            "@composer audit --working-dir=quality/php-cs-fixer",
+            "@composer audit --working-dir=quality/php-stan",
+            "@composer audit --working-dir=quality/php-mess-detector",
+            "@composer audit --working-dir=quality/php-code-sniffer"
         ],
-        "test-php-only": [
-            "phpunit --configuration phpunit.no-database-server.xml"
+        "check": [
+            "@composer validate --strict",
+            "@audit-dependencies",
+            "@coverage",
+            "@coverage-check",
+            "@quality"
+        ],
+        "coverage": [
+            "@coverage-data",
+            "phpcov merge --clover .phpunit.cache/code-coverage/clover.xml --html .phpunit.cache/code-coverage/html --html-views file,class .phpunit.cache/code-coverage/"
+        ],
+        "coverage-check": "@php quality/coverage-check.php .phpunit.cache/code-coverage/clover.xml",
+        "coverage-ci": [
+            "@coverage-data --no-coverage",
+            "phpcov merge --clover .phpunit.cache/code-coverage/clover.xml .phpunit.cache/code-coverage/"
+        ],
+        "coverage-data": [
+            "phpunit --configuration phpunit.no-database-server.xml --coverage-php .phpunit.cache/code-coverage/no-database-server.cov",
+            "phpunit --configuration phpunit.mariadb.xml --coverage-php .phpunit.cache/code-coverage/mariadb.cov",
+            "phpunit --configuration phpunit.mysql.xml --coverage-php .phpunit.cache/code-coverage/mysql.cov",
+            "phpunit --configuration phpunit.pgsql.xml --coverage-php .phpunit.cache/code-coverage/pgsql.cov",
+            "phpunit --configuration phpunit.sqlserver.xml --coverage-php .phpunit.cache/code-coverage/sqlserver.cov"
+        ],
+        "cs-check": "quality/php-cs-fixer/vendor/bin/php-cs-fixer fix --config=quality/php-cs-fixer/.php-cs-fixer.php --allow-risky=yes --dry-run --diff",
+        "cs-fix": "quality/php-cs-fixer/vendor/bin/php-cs-fixer fix --config=quality/php-cs-fixer/.php-cs-fixer.php --allow-risky=yes",
+        "markdown": "npm run lint:markdown",
+        "phpcs": "quality/php-code-sniffer/vendor/bin/phpcs --standard=quality/php-code-sniffer/phpcs.xml -s",
+        "phpmd": [
+            "quality/php-mess-detector/vendor/bin/phpmd analyze lib --format text --ruleset quality/php-mess-detector/ruleset.yml",
+            "quality/php-mess-detector/vendor/bin/phpmd analyze tests --format text --ruleset quality/php-mess-detector/test-ruleset.yml"
+        ],
+        "phpstan": "quality/php-stan/vendor/bin/phpstan analyse --configuration=quality/php-stan/php-stan.neon lib tests --error-format=table --no-progress --no-interaction --no-ansi --level=9 --memory-limit=256M",
+        "quality": [
+            "@cs-check",
+            "@phpstan",
+            "@phpmd",
+            "@phpcs",
+            "@markdown"
         ],
         "test": [
             "@test-php-only",
@@ -54,16 +91,8 @@
             "@test-pgsql",
             "@test-sqlserver"
         ],
-        "test-coverage": [
-            "phpunit --configuration phpunit.no-database-server.xml --coverage-php .phpunit.cache/code-coverage/no-database-server.cov",
-            "phpunit --configuration phpunit.mariadb.xml --coverage-php .phpunit.cache/code-coverage/mariadb.cov",
-            "phpunit --configuration phpunit.mysql.xml --coverage-php .phpunit.cache/code-coverage/mysql.cov",
-            "phpunit --configuration phpunit.pgsql.xml --coverage-php .phpunit.cache/code-coverage/pgsql.cov",
-            "phpunit --configuration phpunit.sqlserver.xml --coverage-php .phpunit.cache/code-coverage/sqlserver.cov",
-            "phpcov merge --clover .phpunit.cache/code-coverage/clover.xml --html .phpunit.cache/code-coverage/html --html-views file,class .phpunit.cache/code-coverage/"
-        ],
         "test-local": [
-            "@test-coverage",
+            "@coverage",
             "cp .phpunit.cache/code-coverage/clover.xml .phpunit.cache/coverage.xml",
             "sed -i.bak 's|/var/www/|./|g' .phpunit.cache/coverage.xml",
             "rm .phpunit.cache/coverage.xml.bak"
@@ -71,7 +100,16 @@
         "test-mariadb": "phpunit --configuration phpunit.mariadb.xml",
         "test-mysql": "phpunit --configuration phpunit.mysql.xml",
         "test-pgsql": "phpunit --configuration phpunit.pgsql.xml",
-        "test-sqlserver": "phpunit --configuration phpunit.sqlserver.xml"
+        "test-php-only": [
+            "phpunit --configuration phpunit.no-database-server.xml"
+        ],
+        "test-sqlserver": "phpunit --configuration phpunit.sqlserver.xml",
+        "update-tools": [
+            "@composer update --working-dir=quality/php-cs-fixer",
+            "@composer update --working-dir=quality/php-stan",
+            "@composer update --working-dir=quality/php-mess-detector",
+            "@composer update --working-dir=quality/php-code-sniffer"
+        ]
     },
     "autoload": {
         "psr-4": {

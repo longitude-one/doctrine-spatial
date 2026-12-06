@@ -9,3 +9,5 @@ composer.*.lock
 phpunit.xml
 /phpunit.*.xml
 vendor/
+/node_modules/
+/package-lock.json

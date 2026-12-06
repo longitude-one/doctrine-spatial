@@ -1,5 +1,7 @@
 # Changelog
 
+<!-- markdownlint-configure-file { "MD004": false, "MD024": { "siblings_only": true } } -->
+
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
 ## [6.0.0](https://github.com/longitude-one/doctrine-spatial/compare/5.0.5...6.0.0) (2026-09-12)
@@ -11,7 +13,9 @@ All notable changes to this project will be documented in this file. See [commit
 
 ### ✨ New Features
 
-* Add complete SQL Server 2017+ support to doctrine-spatial ([6c421cb](https://github.com/longitude-one/doctrine-spatial/commit/6c421cbc7a58619c7ddb3b5a643ed529ce317104)), closes [#153](https://github.com/longitude-one/doctrine-spatial/issues/153) [#154](https://github.com/longitude-one/doctrine-spatial/issues/154) [#152](https://github.com/longitude-one/doctrine-spatial/issues/152)
+* Add complete SQL Server 2017+ support to doctrine-spatial ([6c421cb](https://github.com/longitude-one/doctrine-spatial/commit/6c421cbc7a58619c7ddb3b5a643ed529ce317104)), closes
+  [#153](https://github.com/longitude-one/doctrine-spatial/issues/153) [#154](https://github.com/longitude-one/doctrine-spatial/issues/154)
+  [#152](https://github.com/longitude-one/doctrine-spatial/issues/152)
 * add deprecation handling for SpBuffer DQL function in MariaDB and MySQL ([ec267ba](https://github.com/longitude-one/doctrine-spatial/commit/ec267ba52024db755f7bbeaf12af8237ee1cf10e))
 * add quality assurance scripts for PHP-CS-Fixer, PHPStan, and PHP Mess Detector and PHP code sniffer ([44e4cae](https://github.com/longitude-one/doctrine-spatial/commit/44e4cae5943966e0e5f0d3294db65f163063f019))
 * add README for directory structure of functions ([88a77b9](https://github.com/longitude-one/doctrine-spatial/commit/88a77b9caa7702e4b199dad39f1d4edb73098e4a))
@@ -43,7 +47,9 @@ All notable changes to this project will be documented in this file. See [commit
 * Fix issue [#11](https://github.com/longitude-one/doctrine-spatial/issues/11) ([9e1c329](https://github.com/longitude-one/doctrine-spatial/commit/9e1c329c924b99626848d7a42946c9b45197b2fa))
 * Fix issue [#62](https://github.com/longitude-one/doctrine-spatial/issues/62) : SpTransform function: Optional SRID is no longer detected as a string ([7d6e36b](https://github.com/longitude-one/doctrine-spatial/commit/7d6e36be4d102d853971e32d06bd57d62ed0ef40))
 * improve error message for unsupported DBAL platforms in AbstractSpatialDQLFunction ([7153db0](https://github.com/longitude-one/doctrine-spatial/commit/7153db06ae92e08639cfbdf901c49b03f350bcbc))
-* improve query string formatting and use class constants in GeometryWalkerTest ([d0727e5](https://github.com/longitude-one/doctrine-spatial/commit/d0727e54322ba15c453a7fe5e7f3636369968a53)), closes [#135](https://github.com/longitude-one/doctrine-spatial/issues/135)
+* improve query string formatting and use class constants in GeometryWalkerTest
+  ([d0727e5](https://github.com/longitude-one/doctrine-spatial/commit/d0727e54322ba15c453a7fe5e7f3636369968a53)), closes
+  [#135](https://github.com/longitude-one/doctrine-spatial/issues/135)
 * improve README clarity and structure for better understanding ([fff7bd4](https://github.com/longitude-one/doctrine-spatial/commit/fff7bd4cdd4bdd2c7113458cac9a8a412ae1215d))
 * refactor Dockerfile: Add missing libzip-dev for PHP extensions to fix composer update ([07b061e](https://github.com/longitude-one/doctrine-spatial/commit/07b061e9a48d81dffef376c902922ca2d5c5c926))
 * remove license comment from SqlServer class documentation ([a7fe1fd](https://github.com/longitude-one/doctrine-spatial/commit/a7fe1fd64abc8742ad51ed10fb86f2e29dcaeb6d))
@@ -132,27 +138,36 @@ All notable changes to this project will be documented in this file. See [commit
 
 ## 5.0.4
 
-Version 5.0.4 improved contributor and CI tooling rather than changing the public spatial API. It added explicit container platforms for PostGIS and MySQL, corrected Docker and installation instructions, added repository attributes, removed the redundant `ext-json` requirement, and updated PHP CodeSniffer, PHP CS Fixer, PHP Mess Detector, PHPStan, and their dependencies. The release also incorporated MariaDB support work from the main branch.
+Version 5.0.4 improved contributor and CI tooling rather than changing the public spatial API. It added explicit container platforms for PostGIS and MySQL, corrected Docker and
+installation instructions, added repository attributes, removed the redundant `ext-json` requirement, and updated PHP CodeSniffer, PHP CS Fixer, PHP Mess Detector, PHPStan, and
+their dependencies. The release also incorporated MariaDB support work from the main branch.
 
 ## 5.0.3
 
-Version 5.0.3 extended `ST_SRID()` support to accept two parameters. It added a PostgreSQL-specific SRID function, deprecated use of the standard SRID function on PostgreSQL, and included tests for the new behaviour and the emitted deprecations.
+Version 5.0.3 extended `ST_SRID()` support to accept two parameters. It added a PostgreSQL-specific SRID function, deprecated use of the standard SRID function on PostgreSQL, and
+included tests for the new behaviour and the emitted deprecations.
 
 ## 5.0.2
 
-Version 5.0.2 addressed a false positive that reported the SQL Server platform as unavailable. The surrounding maintenance work also covered an edge case in `isClosed` for empty line strings, documentation adjustments, and quality-tool baseline updates, keeping the patch focused on reliable platform detection and regression coverage.
+Version 5.0.2 addressed a false positive that reported the SQL Server platform as unavailable. The surrounding maintenance work also covered an edge case in `isClosed` for empty
+line strings, documentation adjustments, and quality-tool baseline updates, keeping the patch focused on reliable platform detection and regression coverage.
 
 ## 5.0.1
 
-Version 5.0.1 corrected an unexpected conversion of coordinate values while storing points. It also separated geodetic and Cartesian coordinates through new interfaces, introduced an internal `RangeException`, resolved the related issues, and refined CI so that duplicate checks are avoided across pushes and pull requests.
+Version 5.0.1 corrected an unexpected conversion of coordinate values while storing points. It also separated geodetic and Cartesian coordinates through new interfaces, introduced
+an internal `RangeException`, resolved the related issues, and refined CI so that duplicate checks are avoided across pushes and pull requests.
 
 ## 5.0.0
 
-Version 5.0.0 focused on compatibility with modern Doctrine ORM versions: it added support for Doctrine ORM 2.19 and 3.1, with testing also performed against the 3.2 and 4.0 development lines. The release upgraded Composer, PHPUnit, parsers, GitHub Actions, and the quality-tool suite; removed deprecated APIs; strengthened the test harness and coverage workflow; and introduced interfaces and return types that prepared the library for later releases.
+Version 5.0.0 focused on compatibility with modern Doctrine ORM versions: it added support for Doctrine ORM 2.19 and 3.1, with testing also performed against the 3.2 and 4.0
+development lines. The release upgraded Composer, PHPUnit, parsers, GitHub Actions, and the quality-tool suite; removed deprecated APIs; strengthened the test harness and coverage
+workflow; and introduced interfaces and return types that prepared the library for later releases.
 
 ## 4.0.0
 
-Version 4.0.0 modernized the parsing layer by adopting `longitude-one/wkt-parser` and subsequently pinning it to the 1.0 release. It removed support for PHP 7.4 and PHP 8.0, migrated test fixtures from annotations to attributes, improved cross-platform floating-point tests, and refreshed the CI and code-quality configuration. These changes established the technical baseline for the 4.x series.
+Version 4.0.0 modernized the parsing layer by adopting `longitude-one/wkt-parser` and subsequently pinning it to the 1.0 release. It removed support for PHP 7.4 and PHP 8.0,
+migrated test fixtures from annotations to attributes, improved cross-platform floating-point tests, and refreshed the CI and code-quality configuration. These changes established
+the technical baseline for the 4.x series.
 
 ## LongitudeOne/doctrine-spatial [4.0.0-dev]
 
@@ -201,7 +216,8 @@ new names (example: ST_Line_Interpolate_Point has been renamed to ST_Line_Interp
 - A new documentation hosted on ReadTheDocs.
 - Adding support of PHP7.2, PHP7.3, PHP7.4,
 - Needed PHP extension added in composer.json,
-- Spatial function implementing the ISO/IEC 13249-3:2016 or [OGC Standard](https://www.ogc.org/standards/sfs) are now stored in the [Standard](lib/LongitudeOne/Spatial/ORM/Query/AST/Functions/Standard) directory.
+- Spatial function implementing the ISO/IEC 13249-3:2016 or [OGC Standard](https://www.ogc.org/standards/sfs) are now stored in the
+  [Standard](lib/LongitudeOne/Spatial/ORM/Query/AST/Functions/Standard) directory.
 - Specific spatial function of the PostgreSql server are now store in the [PostgreSql](lib/LongitudeOne/Spatial/ORM/Query/AST/Functions/PostgreSql) directory.
 - Specific spatial function of the PostgreSql server are now store in the [MySql](lib/LongitudeOne/Spatial/ORM/Query/AST/Functions/MySql) directory.
 - Code coverage is now really at 90 percent. (CreOf code coverage was not valid because of AST functions which contained only properties),
@@ -317,4 +333,5 @@ Nota: This version was never published by creof. But the fork begins at this dat
 
 ### Removed
 
-- AbstractDualGeometryDQLFunction, AbstractDualGeometryOptionalParameterDQLFunction, AbstractGeometryDQLFunction, AbstractSingleGeometryDQLFunction, AbstractTripleGeometryDQLFunction, and AbstractVariableGeometryDQLFunction classes.
+- AbstractDualGeometryDQLFunction, AbstractDualGeometryOptionalParameterDQLFunction, AbstractGeometryDQLFunction, AbstractSingleGeometryDQLFunction,
+  AbstractTripleGeometryDQLFunction, and AbstractVariableGeometryDQLFunction classes.

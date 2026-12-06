@@ -1,6 +1,7 @@
 # We use the official PHP image as a base image
 # We do not use the alpine version because 
 # we avoid the Microsoft ODBC driver for SQL Server
+FROM node:22-bookworm-slim AS node
 FROM php:8.4-fpm-bookworm
 
 # System dependencies and Microsoft repositories
@@ -24,6 +25,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 # Install composer
 COPY --from=composer:latest /usr/bin/composer /usr/local/bin/composer
+
+# Install Node.js and npm for the Markdown quality check.
+COPY --from=node /usr/local/bin/node /usr/local/bin/node
+COPY --from=node /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/npm
+RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm
 
 # Install symfony
 RUN wget https://get.symfony.com/cli/installer -O /tmp/installer && \
