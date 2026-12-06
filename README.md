@@ -53,7 +53,7 @@ It also includes a glossary for the main spatial types and functions supported b
 
 > [!NOTE]
 > **Why does PHP support jump between versions 5 and 6?**
-> 
+>
 > PHP 8.4 introduces lazy objects. Designed especially for Doctrine-created objects, this feature removes the need for proxies and dedicated proxy namespaces.
 > This is a major change that improves performance. Maintaining a library that supports both approaches complicates development and maintenance.
 > Version 5 of Doctrine Spatial provides a smooth transition: it is compatible with PHP 8.1 through 8.5 and with Doctrine ORM versions 2, 3, and even 4.
@@ -91,9 +91,12 @@ These versions may change as the CI test matrix evolves.
 
 ## Known limitations
 
-`longitude-one/doctrine-spatial` cannot currently persist SRIDs in MySQL or SQL Server. Internally, the extension uses Well-Known Text (WKT) to translate values to and from the database, but Doctrine’s persistence layer cannot pass a WKT value and an SRID together. Extended Well-Known Text (EWKT) addresses this limitation in PostGIS, but other database engines do not support it.
+`longitude-one/doctrine-spatial` cannot currently persist SRIDs in MySQL or SQL Server. Internally, the extension uses Well-Known Text (WKT) to translate values to and from the
+database, but Doctrine’s persistence layer cannot pass a WKT value and an SRID together. Extended Well-Known Text (EWKT) addresses this limitation in PostGIS, but other database
+engines do not support it.
 
-You can work around this limitation by using the `ST_SetSRID` and `ST_SRID` spatial functions when needed. This allows SRIDs to be handled at the query level, even though they are not stored directly with the value.
+You can work around this limitation by using the `ST_SetSRID` and `ST_SRID` spatial functions when needed. This allows SRIDs to be handled at the query level, even though they are
+not stored directly with the value.
 
 ## Contributing
 

@@ -1,0 +1,15 @@
+{
+  "name": "doctrine-spatial-quality",
+  "private": true,
+  "scripts": {
+    "lint:markdown": "markdownlint --config quality/.markdownlint.json \"**/*.md\" --ignore \"**/vendor/**\" --ignore \"**/node_modules/**\" --ignore \"docs/build/**\""
+  },
+  "devDependencies": {
+    "markdownlint-cli": "^0.50.0"
+  },
+  "overrides": {
+    "katex": "^0.18.2",
+    "smol-toml": "^1.9.1",
+    "js-yaml": "^5.5.0"
+  }
+}

@@ -111,6 +111,7 @@ Don't forget to check your code respect our standard of quality:
 
 .. code-block:: bash
 
+    docker exec spatial-php8 npm install --ignore-scripts
     docker exec spatial-php8 composer quality
 
 How to test your new function?
@@ -234,8 +235,7 @@ Then, you can check the quality of your code with:
 
     docker exec spatial-php8 quality/php-cs-fixer/vendor/bin/php-cs-fixer fix --config=quality/php-cs-fixer/.php-cs-fixer.php --dry-run --allow-risky=yes
     docker exec spatial-php8 quality/php-stan/vendor/bin/phpstan analyse --configuration=quality/php-stan/php-stan.neon lib tests --error-format=table --no-progress --no-interaction --no-ansi --level=9 --memory-limit=256M
-    docker exec spatial-php8 quality/php-mess-detector/vendor/bin/phpmd lib text quality/php-mess-detector/ruleset.xml
-    docker exec spatial-php8 quality/php-mess-detector/vendor/bin/phpmd tests text quality/php-mess-detector/test-ruleset.xml
+    docker exec spatial-php8 composer phpmd
     docker exec spatial-php8 quality/php-code-sniffer/vendor/bin/phpcs --standard=quality/php-code-sniffer/phpcs.xml -s
 
 You can launch PHPCS-FIXER to fix errors with:
