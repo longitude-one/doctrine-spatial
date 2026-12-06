@@ -9,7 +9,7 @@ How to start services?
 
 ```bash
 cd docker
-docker-compose up
+docker-compose up --build
 docker exec spatial-php8 composer update
 ```
 
@@ -25,7 +25,10 @@ docker exec spatial-php8 cp docker/phpunit*.xml .
 Run each Composer script inside the PHP container:
 
 ```bash
-# Run PHP-CS-Fixer, PHPStan, PHPMD, and PHP_CodeSniffer. This command can modify files.
+# Install the Markdown lint tool before the first quality check.
+docker exec spatial-php8 npm install --ignore-scripts
+
+# Check PHP style, run PHPStan, PHPMD, and PHP_CodeSniffer, and lint Markdown.
 docker exec spatial-php8 composer quality
 
 # Run tests that do not require a database server.
@@ -35,7 +38,7 @@ docker exec spatial-php8 composer test-php-only
 docker exec spatial-php8 composer test
 
 # Run all database test suites and merge their coverage data into a Clover report.
-docker exec spatial-php8 composer test-coverage
+docker exec spatial-php8 composer coverage
 
 # Run only the MariaDB test suite.
 docker exec spatial-php8 composer test-mariadb

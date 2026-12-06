@@ -55,15 +55,17 @@ To generate and merge coverage reports, run:
 
 .. code-block:: bash
 
-    docker exec spatial-php8 composer test-coverage
+    docker exec spatial-php8 composer coverage
 
 Check code quality
 ------------------
 
-Before committing, run the configured quality checks:
+Install the Markdown tool before running the configured quality checks:
 
 .. code-block:: bash
 
+    docker exec spatial-php8 npm install --ignore-scripts
     docker exec spatial-php8 composer quality
 
-This command runs PHP-CS-Fixer, PHPStan, PHPMD, and PHP_CodeSniffer. PHP-CS-Fixer may modify files.
+The quality command checks PHP style, runs PHPStan, PHPMD, and PHP_CodeSniffer, and lints Markdown.
+To apply PHP style fixes, run ``docker exec spatial-php8 composer cs-fix``.

@@ -46,6 +46,7 @@ $finder = Finder::create()
     ])
     ->append([
         __FILE__,
+        __DIR__.'/../coverage-check.php',
     ])
 ;
 

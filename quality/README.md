@@ -1,6 +1,6 @@
 # Tips for Using Quality Tools
 
-## How to run Composer commands with Docker 
+## How to run Composer commands with Docker
 
 Please read the Docker [documentation](../docker/README.md) for more information.
 
@@ -47,13 +47,15 @@ docker exec spatial-php8 composer install --working-dir=quality/php-stan
 To analyze (test) files:
 
 ```bash
-docker exec spatial-php8 quality/php-stan/vendor/bin/phpstan analyse --configuration=quality/php-stan/php-stan.neon lib tests --error-format=table --no-progress --no-interaction --no-ansi --level=9 --memory-limit=256M
+docker exec spatial-php8 composer phpstan
 ```
 
 To add exceptions to the baseline file:
 
 ```bash
-docker exec spatial-php8 quality/php-stan/vendor/bin/phpstan analyse --configuration=quality/php-stan/php-stan.neon lib tests --error-format=table --no-progress --no-interaction --no-ansi --level=9 --memory-limit=256M --generate-baseline quality/php-stan/phpstan-baseline.neon
+docker exec spatial-php8 quality/php-stan/vendor/bin/phpstan analyse \
+  --configuration=quality/php-stan/php-stan.neon lib tests --error-format=table --no-progress --no-interaction --no-ansi --level=9 --memory-limit=256M \
+  --generate-baseline quality/php-stan/phpstan-baseline.neon
 ```
 
 ### PHP Mess Detector
@@ -67,8 +69,7 @@ docker exec spatial-php8 composer install --working-dir=quality/php-mess-detecto
 To analyze (test) files:
 
 ```bash
-docker exec spatial-php8 quality/php-mess-detector/vendor/bin/phpmd lib text quality/php-mess-detector/ruleset.xml
-docker exec spatial-php8 quality/php-mess-detector/vendor/bin/phpmd tests text quality/php-mess-detector/test-ruleset.xml
+docker exec spatial-php8 composer phpmd
 ```
 
 ### PHP Code Sniffer
@@ -91,8 +92,13 @@ Replace `install` by `update` to start security updates. Remember to commit each
 
 ## Running All Quality Tools
 
-To run all quality tools at once (after installing them), use the following command:
+Install the Markdown tool before running the quality checks:
 
 ```bash
- docker exec spatial-php8 composer quality
+docker exec spatial-php8 npm install --ignore-scripts
+docker exec spatial-php8 composer quality
 ```
+
+Use `composer cs-fix` to apply PHP style fixes. Use `composer check` to validate Composer,
+audit PHP dependencies, run the five test suites with coverage, validate the merged
+Clover report, and run the quality checks.
