@@ -24,6 +24,7 @@ use LongitudeOne\Spatial\Exception\InvalidValueException;
 use LongitudeOne\SpatialEncoder\Exception\UnsupportedDimensionException;
 use LongitudeOne\SpatialEncoder\Exception\UnsupportedSpatialTypeException;
 use LongitudeOne\SpatialTypes\Interfaces\SpatialInterface;
+use LongitudeOne\SpatialTypes\Types\Dimension2\Geography\PointImmutable as GeographyPoint;
 use LongitudeOne\SpatialTypes\Types\Dimension2\Geometry\CircularStringImmutable;
 use LongitudeOne\SpatialTypes\Types\Dimension2\Geometry\LineStringImmutable;
 use LongitudeOne\SpatialTypes\Types\Dimension2\Geometry\PointImmutable;
@@ -44,6 +45,17 @@ use PHPUnit\Framework\TestCase;
 #[Group('php')]
 class MySqlSpatialProfileTest extends TestCase
 {
+    /**
+     * Require a Geography mapping for a Spatial Types Geography object.
+     */
+    public function testGeometryMappingRejectsGeographyValue(): void
+    {
+        $this->expectException(InvalidValueException::class);
+        $this->expectExceptionMessageIsOrContains('must match the mapped MySQL family');
+
+        (new GeometryType())->convertToDatabaseValue(new GeographyPoint(2, 48, 4326), new MySQLPlatform());
+    }
+
     /**
      * @param SpatialInterface $value     value outside the profile
      * @param string           $exception expected conversion exception

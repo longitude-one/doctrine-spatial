@@ -25,11 +25,13 @@ use LongitudeOne\Spatial\DBAL\Platform\PostgreSql;
 use LongitudeOne\Spatial\DBAL\Types\Geometry\PointType;
 use LongitudeOne\Spatial\Exception\InvalidValueException;
 use LongitudeOne\Spatial\Exception\UnsupportedPlatformException;
+use LongitudeOne\Spatial\PHP\Types\Geometry\Point;
 use LongitudeOne\Spatial\PHP\Types\SpatialInterface;
 use LongitudeOne\SpatialEncoder\Exception\UnsupportedDimensionException;
 use LongitudeOne\SpatialEncoder\Strategy\MySQLBinaryStrategy;
 use LongitudeOne\SpatialTypes\Types\Dimension2\Geometry\LineStringImmutable;
 use LongitudeOne\SpatialTypes\Types\Dimension2\Geometry\PointImmutable;
+use LongitudeOne\SpatialTypes\Types\Dimension2\Point as MutablePoint;
 use LongitudeOne\SpatialTypes\Types\Dimension3z\Geometry\PointImmutable as PointZ;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
@@ -65,6 +67,47 @@ class PointTypeTest extends TestCase
     {
         unset($this->type);
         parent::tearDown();
+    }
+
+    /**
+     * Code using the original point helper must supply an SRID for a Spatial Types point.
+     */
+    public function testMySqlPointHelperRejectsDefaultSrid(): void
+    {
+        $this->expectException(InvalidValueException::class);
+        $this->expectExceptionMessageIsOrContains('with an explicit SRID');
+
+        (new MySql())->encodePoint(new PointImmutable(2, 48));
+    }
+
+    /**
+     * Raw MySQL projections passed to the point helper must contain points.
+     */
+    public function testMySqlPointHelperRejectsLineStringProjection(): void
+    {
+        $line = new LineStringImmutable([[2, 48], [3, 49]], 4326);
+        $projection = '0x'.bin2hex((new MySQLBinaryStrategy())->encode($line));
+
+        $this->expectException(InvalidValueException::class);
+        $this->expectExceptionMessageIsOrContains('Expected a non-empty XY point in the MySQL column.');
+
+        (new MySql())->decodePoint($projection);
+    }
+
+    /**
+     * The point helpers still support MySQL projections used before the general DBAL path.
+     */
+    public function testMySqlPointHelpersPreserveHydrationContract(): void
+    {
+        $platform = new MySql();
+        $legacy = new Point(2.25, 48.5);
+        $modern = new MutablePoint(2.25, 48.5, 4326);
+
+        static::assertEquals($legacy, $platform->decodePoint('0x'.$platform->encodePoint($legacy)));
+        static::assertEquals(
+            new PointImmutable(2.25, 48.5, 4326),
+            $platform->decodePoint('0x'.$platform->encodePoint($modern)),
+        );
     }
 
     /**

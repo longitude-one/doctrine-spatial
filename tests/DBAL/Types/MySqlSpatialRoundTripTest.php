@@ -22,6 +22,7 @@ use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\DBAL\Types\Type;
 use LongitudeOne\Core\Enum\SpatialModelEnum;
 use LongitudeOne\Spatial\DBAL\Types\AbstractSpatialType;
+use LongitudeOne\Spatial\PHP\Types\Geometry\MultiPoint;
 use LongitudeOne\Spatial\PHP\Types\Geometry\Point;
 use LongitudeOne\Spatial\PHP\Types\SpatialInterface as LegacySpatialInterface;
 use LongitudeOne\Spatial\Tests\Fixtures\SpatialTypesGeometryEntity;
@@ -140,6 +141,32 @@ class MySqlSpatialRoundTripTest extends OrmTestCase
     }
 
     /**
+     * Keep the modern Geography MultiPoint class when there is no legacy equivalent.
+     */
+    public function testGeographyMultiPointWithDefaultSridRoundTrip(): void
+    {
+        $value = (new EwktDecoderStrategy(['mode' => SpatialModelEnum::GEOGRAPHY]))->decode('MULTIPOINT (2.25 48.5, 3.75 49.125)');
+        [$storedSrid, $result] = $this->roundTrip('geography', $value);
+
+        static::assertSame(0, $storedSrid);
+        static::assertEquals($value, $result);
+    }
+
+    /**
+     * Preserve the legacy MultiPoint class when an existing application writes through DBAL.
+     */
+    public function testLegacyMultiPointRoundTrip(): void
+    {
+        $coordinates = [[2.25, 48.5], [3.75, 49.125]];
+        [$storedSrid, $result] = $this->roundTrip('multipoint', new MultiPoint($coordinates));
+
+        static::assertSame(0, $storedSrid);
+        static::assertInstanceOf(MultiPoint::class, $result);
+        static::assertNull($result->getSrid());
+        static::assertEquals($coordinates, $result->toArray());
+    }
+
+    /**
      * Verify hydration and physical column values for ORM insert, update, and NULL.
      */
     public function testOrmUpdateAndNullRoundTrips(): void
@@ -199,12 +226,12 @@ class MySqlSpatialRoundTripTest extends OrmTestCase
     /**
      * Exercise DBAL parameter binding and PHP conversion around a physical MySQL row.
      *
-     * @param string           $typeName the registered DBAL type
-     * @param SpatialInterface $geometry the Spatial Types value to store
+     * @param string                                  $typeName the registered DBAL type
+     * @param LegacySpatialInterface|SpatialInterface $geometry the spatial value to store
      *
      * @return array{int, null|LegacySpatialInterface|SpatialInterface}
      */
-    private function roundTrip(string $typeName, SpatialInterface $geometry): array
+    private function roundTrip(string $typeName, LegacySpatialInterface|SpatialInterface $geometry): array
     {
         $connection = $this->getEntityManager()->getConnection();
         $platform = $this->getPlatform();
