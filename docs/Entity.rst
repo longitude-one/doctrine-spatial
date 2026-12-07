@@ -91,30 +91,54 @@ described in the :doc:`configuration section <./Configuration>`.
         }
     }
 
-MySQL point with an explicit SRID
---------------------------------
+MySQL XY values and SRIDs
+-------------------------
 
-On MySQL, map the property as ``#[ORM\Column(type: 'point')]`` and use
-``LongitudeOne\SpatialTypes\Types\Dimension2\Geometry\PointImmutable``
-for a non-empty XY Geometry Point with an explicit, nonzero SRID. For example,
-``new PointImmutable(2, 48, 4326)`` stores longitude 2 and latitude 48.
-Use Doctrine's usual ``persist()`` and ``flush()`` calls.
+With Spatial Types 1.0.0-RC, the existing MySQL mappings support the
+following XY values:
 
-* **Write.** Spatial Encoder produces the MySQL internal geometry value.
-  Doctrine binds its hexadecimal text as ``ParameterType::STRING`` and
-  ``UNHEX(?)`` converts that parameter to the binary value stored by MySQL.
-* **Read.** ``CONCAT('0x', HEX(point))`` returns a string containing the
-  hexadecimal internal value, including its SRID. Doctrine converts the hex
-  string to bytes and Spatial Decoder hydrates the immutable Geometry Point.
-  The projected value for a SQL ``NULL`` is ``NULL``.
+.. list-table::
+   :header-rows: 1
 
-The stored SRID determines the PHP representation on read. Existing rows
-with a nonzero SRID also hydrate as Spatial Types ``PointImmutable``. Rows
-with SRID 0 hydrate as the legacy Doctrine Spatial ``Point``. Map a property
-that reads both kinds of rows with a union of those two PHP classes.
+   * - Spatial Types values
+     - Geometry mapping
+     - Geography mapping
+   * - Point, LineString, Polygon
+     - ``geometry`` or ``point``, ``linestring``, ``polygon``
+     - ``geography`` or ``geopoint``, ``geolinestring``, ``geopolygon``
+   * - MultiPoint, MultiLineString, MultiPolygon
+     - ``geometry`` or ``multipoint``, ``multilinestring``, ``multipolygon``
+     - ``geography``
+   * - GeometryCollection, including nested collections
+     - ``geometry``
+     - Unavailable in Spatial Types 1.0.0-RC
 
-The round trip was verified on MySQL 8.4.11 with Spatial Types 1.0.0-RC.1,
-Spatial Encoder 1.0.0-RC.1 and Spatial Decoder 1.0.0-RC.0.
+Use ``persist()`` and ``flush()`` to insert a value. To update it, assign a new
+object and call ``flush()``. MySQL stores the supplied coordinates and SRID.
+For example, ``new PointImmutable(2, 48, 4326)`` stores longitude 2 and
+latitude 48. A projected value such as
+``new PointImmutable(123.25, 456.5, 3857)`` stores X 123.25 and Y 456.5
+without reprojection. The column must accept the SRIDs used by the
+application. A nullable column also accepts ``null`` on insert and update.
+
+Spatial Encoder produces the MySQL internal geometry value. Doctrine
+binds its hexadecimal representation and writes it with ``UNHEX(?)``.
+On read, ``CONCAT('0x', HEX(column))`` preserves the internal SRID prefix.
+Spatial Decoder hydrates an immutable value in the mapped PHP family.
+This extends the point SRID fix tracked in
+`issue #17 <https://github.com/longitude-one/doctrine-spatial/issues/17>`_.
+
+Omitting the SRID on a Spatial Types value stores MySQL SRID 0.
+When a legacy Doctrine Spatial class exists for the mapped family and type,
+Doctrine hydrates that class and its ``getSrid()`` returns ``null``.
+Other SRID 0 values, such as a GeometryCollection, hydrate as immutable
+Spatial Types values with SRID 0. For a property that must always reload as
+a Spatial Types object, use an explicit nonzero SRID or accommodate both
+PHP representations in the property type.
+
+An empty GeometryCollection is supported. Writes with other empty
+geometry types, XYZ, XYM, XYZM, and types outside the table fail during
+conversion.
 
 Seven examples with each geometric spatial types
 ---------------------------------------------------------------
