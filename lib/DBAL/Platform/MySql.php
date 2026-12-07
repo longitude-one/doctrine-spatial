@@ -18,10 +18,18 @@ declare(strict_types=1);
 
 namespace LongitudeOne\Spatial\DBAL\Platform;
 
+use LongitudeOne\Core\Enum\SpatialModelEnum;
 use LongitudeOne\Spatial\DBAL\Types\AbstractSpatialType;
+use LongitudeOne\Spatial\DBAL\Types\Geometry\PointType;
+use LongitudeOne\Spatial\Exception\InvalidValueException;
 use LongitudeOne\Spatial\Exception\MissingArgumentException;
 use LongitudeOne\Spatial\Exception\UnsupportedTypeException;
+use LongitudeOne\Spatial\PHP\Types\Geometry\Point;
 use LongitudeOne\Spatial\PHP\Types\SpatialInterface;
+use LongitudeOne\SpatialDecoder\Strategy\MySQLDecoderStrategy;
+use LongitudeOne\SpatialEncoder\Strategy\MySQLBinaryStrategy;
+use LongitudeOne\SpatialTypes\Types\Dimension2\Geometry\PointImmutable;
+use LongitudeOne\SpatialTypes\Types\Dimension2\Point as MutablePoint;
 
 /**
  * MySql spatial platform.
@@ -46,6 +54,10 @@ class MySql extends AbstractPlatform
             throw new UnsupportedTypeException(sprintf('Platform %s is not currently supported.', $this::class));
         }
 
+        if ($type instanceof PointType) {
+            return $this->encodePoint($value);
+        }
+
         return sprintf('%s(%s)', mb_strtoupper($value->getType()), $value);
     }
 
@@ -57,6 +69,10 @@ class MySql extends AbstractPlatform
      */
     public function convertToDatabaseValueSql(AbstractSpatialType $type, $sqlExpr): string
     {
+        if ($type instanceof PointType) {
+            return sprintf('UNHEX(%s)', $sqlExpr);
+        }
+
         return sprintf('ST_GeomFromText(%s)', $sqlExpr);
     }
 
@@ -68,7 +84,59 @@ class MySql extends AbstractPlatform
      */
     public function convertToPhpValueSql(AbstractSpatialType $type, $sqlExpr): string
     {
+        if ($type instanceof PointType) {
+            return sprintf("CONCAT('0x', HEX(%s))", $sqlExpr);
+        }
+
         return sprintf('ST_AsBinary(%s)', $sqlExpr);
+    }
+
+    /**
+     * Convert a projected MySQL point to its corresponding PHP object.
+     *
+     * @param string $value hexadecimal column value prefixed with 0x
+     *
+     * @throws InvalidValueException when the projection does not represent a non-empty XY point
+     */
+    public function decodePoint(string $value): Point|PointImmutable
+    {
+        $hex = mb_substr($value, 2);
+        $binary = ctype_xdigit($hex) && 0 === mb_strlen($hex) % 2 ? hex2bin($hex) : false;
+        if (false === $binary) {
+            throw new InvalidValueException('Invalid hexadecimal MySQL point.');
+        }
+
+        $point = (new MySQLDecoderStrategy())->decode($binary);
+        if (!$point instanceof PointImmutable || null === $point->getX() || null === $point->getY()) {
+            throw new InvalidValueException('Expected a non-empty XY point in the MySQL column.');
+        }
+
+        if (0 === $point->getSrid()) {
+            return new Point($point->getX(), $point->getY());
+        }
+
+        return $point;
+    }
+
+    /**
+     * Convert a PHP point to a hexadecimal MySQL binary parameter.
+     *
+     * @param mixed $value PHP point to encode
+     *
+     * @throws InvalidValueException when the value is outside the supported MySQL point contract
+     */
+    public function encodePoint(mixed $value): string
+    {
+        if ($value instanceof Point) {
+            // The legacy MySQL write path stored all legacy points with SRID zero.
+            $value = new PointImmutable($value->getX(), $value->getY());
+        } elseif ((!$value instanceof PointImmutable && !$value instanceof MutablePoint)
+            || SpatialModelEnum::GEOMETRY !== $value->getFamily() || 0 === $value->getSrid()
+            || null === $value->getX() || null === $value->getY()) {
+            throw new InvalidValueException('Expected a non-empty Spatial Types XY Geometry Point with an explicit SRID.');
+        }
+
+        return bin2hex((new MySQLBinaryStrategy())->encode($value));
     }
 
     /**
