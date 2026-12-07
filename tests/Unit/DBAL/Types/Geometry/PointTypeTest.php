@@ -23,7 +23,12 @@ use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use LongitudeOne\Spatial\DBAL\Platform\MySql;
 use LongitudeOne\Spatial\DBAL\Platform\PostgreSql;
 use LongitudeOne\Spatial\DBAL\Types\Geometry\PointType;
+use LongitudeOne\Spatial\Exception\InvalidValueException;
+use LongitudeOne\Spatial\Exception\UnsupportedPlatformException;
 use LongitudeOne\Spatial\PHP\Types\SpatialInterface;
+use LongitudeOne\SpatialEncoder\Strategy\MySQLBinaryStrategy;
+use LongitudeOne\SpatialTypes\Types\Dimension2\Geometry\LineStringImmutable;
+use LongitudeOne\SpatialTypes\Types\Dimension2\Geometry\PointImmutable;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
@@ -58,6 +63,48 @@ class PointTypeTest extends TestCase
     {
         unset($this->type);
         parent::tearDown();
+    }
+
+    /**
+     * The point type rejects a malformed hexadecimal MySQL projection.
+     *
+     * @throws UnsupportedPlatformException the expected exception
+     */
+    public function testRejectsMalformedMySqlPointProjection(): void
+    {
+        $this->expectException(InvalidValueException::class);
+        $this->expectExceptionMessageIsOrContains('Invalid hexadecimal MySQL point.');
+
+        $this->type->convertToPHPValue('0xZZ', new MySQLPlatform());
+    }
+
+    /**
+     * A valid MySQL geometry payload must still match the mapped point type.
+     *
+     * @throws InvalidValueException the expected exception
+     */
+    public function testRejectsNonPointMySqlProjection(): void
+    {
+        $line = new LineStringImmutable([new PointImmutable(2, 48, 4326), new PointImmutable(3, 49, 4326)], 4326);
+        $projection = '0x'.bin2hex((new MySQLBinaryStrategy())->encode($line));
+
+        $this->expectException(InvalidValueException::class);
+        $this->expectExceptionMessageIsOrContains('Expected a non-empty XY point in the MySQL column.');
+
+        $this->type->convertToPHPValue($projection, new MySQLPlatform());
+    }
+
+    /**
+     * A Spatial Types point on this MySQL path must provide a nonzero SRID.
+     *
+     * @throws InvalidValueException the expected exception
+     */
+    public function testRejectsSpatialTypesPointWithDefaultSridOnMySql(): void
+    {
+        $this->expectException(InvalidValueException::class);
+        $this->expectExceptionMessageIsOrContains('Expected a non-empty Spatial Types XY Geometry Point with an explicit SRID.');
+
+        $this->type->convertToDatabaseValue(new PointImmutable(2, 48), new MySQLPlatform());
     }
 
     /**
