@@ -185,7 +185,7 @@ class MySql extends AbstractPlatform
     private function checkSupportedType(AbstractSpatialType $type): void
     {
         if (!$type->supportsPlatform($this)) {
-            throw new UnsupportedTypeException(sprintf('Platform %s is not currently supported.', $this::class));
+            throw new UnsupportedTypeException(sprintf('Type %s is not currently supported on platform %s.', $type::class, $this::class));
         }
     }
 }

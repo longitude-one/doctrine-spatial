@@ -32,7 +32,11 @@ use LongitudeOne\SpatialTypes\Types\Dimension2\Geometry\PointImmutable;
 use LongitudeOne\SpatialTypes\Types\Dimension2\Point as MutablePoint;
 
 /**
- * Connect the spatial DBAL mappings to the MySQL binary strategies.
+ * Translate between Doctrine's mapped spatial values and MySQL's binary format.
+ *
+ * MySQL uses an SRID-prefixed binary value. This class applies the Spatial
+ * Encoder and Decoder strategies, checks that decoded values match the mapped
+ * type and family, and adapts legacy Point values for existing DBAL callers.
  *
  * @internal
  */
