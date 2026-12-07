@@ -26,9 +26,11 @@ use LongitudeOne\Spatial\DBAL\Types\Geometry\PointType;
 use LongitudeOne\Spatial\Exception\InvalidValueException;
 use LongitudeOne\Spatial\Exception\UnsupportedPlatformException;
 use LongitudeOne\Spatial\PHP\Types\SpatialInterface;
+use LongitudeOne\SpatialEncoder\Exception\UnsupportedDimensionException;
 use LongitudeOne\SpatialEncoder\Strategy\MySQLBinaryStrategy;
 use LongitudeOne\SpatialTypes\Types\Dimension2\Geometry\LineStringImmutable;
 use LongitudeOne\SpatialTypes\Types\Dimension2\Geometry\PointImmutable;
+use LongitudeOne\SpatialTypes\Types\Dimension3z\Geometry\PointImmutable as PointZ;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
@@ -73,7 +75,7 @@ class PointTypeTest extends TestCase
     public function testRejectsMalformedMySqlPointProjection(): void
     {
         $this->expectException(InvalidValueException::class);
-        $this->expectExceptionMessageIsOrContains('Invalid hexadecimal MySQL point.');
+        $this->expectExceptionMessageIsOrContains('Invalid hexadecimal MySQL geometry.');
 
         $this->type->convertToPHPValue('0xZZ', new MySQLPlatform());
     }
@@ -89,22 +91,19 @@ class PointTypeTest extends TestCase
         $projection = '0x'.bin2hex((new MySQLBinaryStrategy())->encode($line));
 
         $this->expectException(InvalidValueException::class);
-        $this->expectExceptionMessageIsOrContains('Expected a non-empty XY point in the MySQL column.');
+        $this->expectExceptionMessageIsOrContains('Expected a MySQL point value');
 
         $this->type->convertToPHPValue($projection, new MySQLPlatform());
     }
 
     /**
-     * A Spatial Types point on this MySQL path must provide a nonzero SRID.
-     *
-     * @throws InvalidValueException the expected exception
+     * A point with an extra ordinate must fail before binding on MySQL.
      */
-    public function testRejectsSpatialTypesPointWithDefaultSridOnMySql(): void
+    public function testRejectsSpatialTypesPointWithExtraOrdinateOnMySql(): void
     {
-        $this->expectException(InvalidValueException::class);
-        $this->expectExceptionMessageIsOrContains('Expected a non-empty Spatial Types XY Geometry Point with an explicit SRID.');
+        $this->expectException(UnsupportedDimensionException::class);
 
-        $this->type->convertToDatabaseValue(new PointImmutable(2, 48), new MySQLPlatform());
+        $this->type->convertToDatabaseValue(new PointZ(2, 48, 3, 4326), new MySQLPlatform());
     }
 
     /**

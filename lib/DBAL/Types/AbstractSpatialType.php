@@ -30,11 +30,10 @@ use LongitudeOne\Spatial\DBAL\Platform\MySql;
 use LongitudeOne\Spatial\DBAL\Platform\PlatformInterface;
 use LongitudeOne\Spatial\DBAL\Platform\PostgreSql;
 use LongitudeOne\Spatial\DBAL\Platform\SqlServer;
-use LongitudeOne\Spatial\DBAL\Types\Geometry\PointType;
 use LongitudeOne\Spatial\Exception\InvalidValueException;
 use LongitudeOne\Spatial\Exception\UnsupportedPlatformException;
 use LongitudeOne\Spatial\PHP\Types\SpatialInterface;
-use LongitudeOne\SpatialTypes\Types\Dimension2\Geometry\PointImmutable;
+use LongitudeOne\SpatialTypes\Interfaces\SpatialInterface as SpatialTypesValue;
 
 /**
  * Abstract Doctrine GEOMETRY type.
@@ -79,8 +78,8 @@ abstract class AbstractSpatialType extends Type implements DoctrineSpatialTypeIn
             return null;
         }
 
-        if ($this instanceof PointType && $platform instanceof MySQLPlatform && !$value instanceof SpatialInterface) {
-            return (new MySql())->encodePoint($value);
+        if ($platform instanceof MySQLPlatform && $value instanceof SpatialTypesValue) {
+            return (new MySql())->encodeGeometry($this, $value);
         }
 
         if (!$value instanceof SpatialInterface) {
@@ -113,22 +112,22 @@ abstract class AbstractSpatialType extends Type implements DoctrineSpatialTypeIn
      *
      * @throws UnsupportedPlatformException when platform is unsupported
      */
-    public function convertToPHPValue($value, AbstractPlatform $platform): PointImmutable|SpatialInterface|null
+    public function convertToPHPValue($value, AbstractPlatform $platform): SpatialInterface|SpatialTypesValue|null
     {
         if (null === $value) {
             return null;
         }
 
-        if ($this instanceof PointType && $platform instanceof MySQLPlatform
-            && is_string($value) && str_starts_with($value, '0x')) {
-            return (new MySql())->decodePoint($value);
+        $spatialPlatform = $this->getSpatialPlatform($platform);
+        if ($spatialPlatform instanceof MySql && is_string($value) && str_starts_with($value, '0x')) {
+            return $spatialPlatform->decodeGeometry($this, $value);
         }
 
         if (!is_resource($value) && ctype_alpha($value[0])) {
-            return $this->getSpatialPlatform($platform)->convertStringToPhpValue($this, $value);
+            return $spatialPlatform->convertStringToPhpValue($this, $value);
         }
 
-        return $this->getSpatialPlatform($platform)->convertBinaryToPhpValue($this, $value);
+        return $spatialPlatform->convertBinaryToPhpValue($this, $value);
     }
 
     // phpcs:enable

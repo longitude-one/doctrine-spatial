@@ -123,6 +123,7 @@ use LongitudeOne\Spatial\Tests\Fixtures\MultiPolygonEntity;
 use LongitudeOne\Spatial\Tests\Fixtures\NoHintGeometryEntity;
 use LongitudeOne\Spatial\Tests\Fixtures\PointEntity;
 use LongitudeOne\Spatial\Tests\Fixtures\PolygonEntity;
+use LongitudeOne\Spatial\Tests\Fixtures\SpatialTypesGeometryEntity;
 use LongitudeOne\Spatial\Tests\Fixtures\SpatialTypesPointEntity;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 
@@ -177,6 +178,10 @@ abstract class OrmTestCase extends SpatialTestCase
         PointEntity::class => [
             'types' => ['point'],
             'table' => 'PointEntity',
+        ],
+        SpatialTypesGeometryEntity::class => [
+            'types' => ['geometry'],
+            'table' => 'SpatialTypesGeometryEntity',
         ],
         SpatialTypesPointEntity::class => [
             'types' => ['point'],

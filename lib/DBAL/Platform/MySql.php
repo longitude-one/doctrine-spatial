@@ -18,18 +18,15 @@ declare(strict_types=1);
 
 namespace LongitudeOne\Spatial\DBAL\Platform;
 
-use LongitudeOne\Core\Enum\SpatialModelEnum;
+use LongitudeOne\Spatial\DBAL\Platform\Internal\MySqlValueCodec;
 use LongitudeOne\Spatial\DBAL\Types\AbstractSpatialType;
-use LongitudeOne\Spatial\DBAL\Types\Geometry\PointType;
 use LongitudeOne\Spatial\Exception\InvalidValueException;
 use LongitudeOne\Spatial\Exception\MissingArgumentException;
 use LongitudeOne\Spatial\Exception\UnsupportedTypeException;
 use LongitudeOne\Spatial\PHP\Types\Geometry\Point;
 use LongitudeOne\Spatial\PHP\Types\SpatialInterface;
-use LongitudeOne\SpatialDecoder\Strategy\MySQLDecoderStrategy;
-use LongitudeOne\SpatialEncoder\Strategy\MySQLBinaryStrategy;
+use LongitudeOne\SpatialTypes\Interfaces\SpatialInterface as SpatialTypesValue;
 use LongitudeOne\SpatialTypes\Types\Dimension2\Geometry\PointImmutable;
-use LongitudeOne\SpatialTypes\Types\Dimension2\Point as MutablePoint;
 
 /**
  * MySql spatial platform.
@@ -41,24 +38,18 @@ use LongitudeOne\SpatialTypes\Types\Dimension2\Point as MutablePoint;
 class MySql extends AbstractPlatform
 {
     /**
-     * Convert binary data to a php value.
+     * Convert a legacy spatial object to a hexadecimal MySQL parameter.
      *
-     * @param AbstractSpatialType $type  The spatial type
-     * @param SpatialInterface    $value The geometry object
+     * @param AbstractSpatialType $type  the mapped Doctrine type
+     * @param SpatialInterface    $value the legacy geometry object
      *
-     * @throws UnsupportedTypeException when the provided type is not supported
+     * @throws UnsupportedTypeException when the mapped type does not support MySQL
      */
     public function convertToDatabaseValue(AbstractSpatialType $type, SpatialInterface $value): string
     {
-        if (!$type->supportsPlatform($this)) {
-            throw new UnsupportedTypeException(sprintf('Platform %s is not currently supported.', $this::class));
-        }
+        $this->checkSupportedType($type);
 
-        if ($type instanceof PointType) {
-            return $this->encodePoint($value);
-        }
-
-        return sprintf('%s(%s)', mb_strtoupper($value->getType()), $value);
+        return (new MySqlValueCodec())->encodeLegacy($value);
     }
 
     /**
@@ -69,11 +60,7 @@ class MySql extends AbstractPlatform
      */
     public function convertToDatabaseValueSql(AbstractSpatialType $type, $sqlExpr): string
     {
-        if ($type instanceof PointType) {
-            return sprintf('UNHEX(%s)', $sqlExpr);
-        }
-
-        return sprintf('ST_GeomFromText(%s)', $sqlExpr);
+        return sprintf('UNHEX(%s)', $sqlExpr);
     }
 
     /**
@@ -84,11 +71,28 @@ class MySql extends AbstractPlatform
      */
     public function convertToPhpValueSql(AbstractSpatialType $type, $sqlExpr): string
     {
-        if ($type instanceof PointType) {
-            return sprintf("CONCAT('0x', HEX(%s))", $sqlExpr);
+        return sprintf("CONCAT('0x', HEX(%s))", $sqlExpr);
+    }
+
+    /**
+     * Hydrate the MySQL internal binary value projected by Doctrine.
+     *
+     * @param AbstractSpatialType $type  the mapped Doctrine type
+     * @param string              $value hexadecimal column value prefixed with 0x
+     *
+     * @internal
+     */
+    public function decodeGeometry(AbstractSpatialType $type, string $value): SpatialInterface|SpatialTypesValue
+    {
+        $codec = new MySqlValueCodec();
+        $binary = $codec->decodeHex($value);
+        $geometry = $codec->decodeGeometry($type->getSQLType(), $type->getTypeFamily(), $binary);
+
+        if ($codec->shouldUseLegacyType($geometry)) {
+            return $this->convertBinaryToPhpValue($type, mb_substr($binary, 4, encoding: '8bit'));
         }
 
-        return sprintf('ST_AsBinary(%s)', $sqlExpr);
+        return $geometry;
     }
 
     /**
@@ -100,22 +104,24 @@ class MySql extends AbstractPlatform
      */
     public function decodePoint(string $value): Point|PointImmutable
     {
-        $hex = mb_substr($value, 2);
-        $binary = ctype_xdigit($hex) && 0 === mb_strlen($hex) % 2 ? hex2bin($hex) : false;
-        if (false === $binary) {
-            throw new InvalidValueException('Invalid hexadecimal MySQL point.');
-        }
+        return (new MySqlValueCodec())->decodePoint($value);
+    }
 
-        $point = (new MySQLDecoderStrategy())->decode($binary);
-        if (!$point instanceof PointImmutable || null === $point->getX() || null === $point->getY()) {
-            throw new InvalidValueException('Expected a non-empty XY point in the MySQL column.');
-        }
+    /**
+     * Convert a Spatial Types value to a hexadecimal MySQL parameter.
+     *
+     * @param AbstractSpatialType $type  the mapped Doctrine type
+     * @param SpatialTypesValue   $value the Spatial Types value to encode
+     *
+     * @throws UnsupportedTypeException when the mapped type does not support MySQL
+     *
+     * @internal
+     */
+    public function encodeGeometry(AbstractSpatialType $type, SpatialTypesValue $value): string
+    {
+        $this->checkSupportedType($type);
 
-        if (0 === $point->getSrid()) {
-            return new Point($point->getX(), $point->getY());
-        }
-
-        return $point;
+        return (new MySqlValueCodec())->encodeGeometry($type->getSQLType(), $type->getTypeFamily(), $value);
     }
 
     /**
@@ -127,16 +133,7 @@ class MySql extends AbstractPlatform
      */
     public function encodePoint(mixed $value): string
     {
-        if ($value instanceof Point) {
-            // The legacy MySQL write path stored all legacy points with SRID zero.
-            $value = new PointImmutable($value->getX(), $value->getY());
-        } elseif ((!$value instanceof PointImmutable && !$value instanceof MutablePoint)
-            || SpatialModelEnum::GEOMETRY !== $value->getFamily() || 0 === $value->getSrid()
-            || null === $value->getX() || null === $value->getY()) {
-            throw new InvalidValueException('Expected a non-empty Spatial Types XY Geometry Point with an explicit SRID.');
-        }
-
-        return bin2hex((new MySQLBinaryStrategy())->encode($value));
+        return (new MySqlValueCodec())->encodePoint($value);
     }
 
     /**
@@ -176,5 +173,19 @@ class MySql extends AbstractPlatform
         }
 
         return mb_strtoupper($type->getSQLType());
+    }
+
+    /**
+     * Confirm the mapped type is available on MySQL.
+     *
+     * @param AbstractSpatialType $type the mapped Doctrine type
+     *
+     * @throws UnsupportedTypeException when the mapped type does not support MySQL
+     */
+    private function checkSupportedType(AbstractSpatialType $type): void
+    {
+        if (!$type->supportsPlatform($this)) {
+            throw new UnsupportedTypeException(sprintf('Platform %s is not currently supported.', $this::class));
+        }
     }
 }

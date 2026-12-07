@@ -128,7 +128,7 @@ class PlatformTest extends TestCase
     {
         yield 'MariaDB' => [new MariaDB(), 'ST_GeomFromText(column)', 'ST_AsBinary(column)'];
 
-        yield 'MySQL' => [new MySql(), 'ST_GeomFromText(column)', 'ST_AsBinary(column)'];
+        yield 'MySQL' => [new MySql(), 'UNHEX(column)', "CONCAT('0x', HEX(column))"];
 
         yield 'PostgreSQL' => [new PostgreSql(), 'ST_GeographyFromText(column)', 'ST_AsEWKT(column)'];
 
