@@ -25,7 +25,10 @@
         "longitude-one/geo-parser": "^4.0.0",
         "longitude-one/wkt-parser": "^3.0.1",
         "longitude-one/wkb-parser": "^3.0.1",
-        "doctrine/orm": "^3.6"
+        "doctrine/orm": "^3.6",
+        "longitude-one/spatial-types": "^1.0.0-RC.1",
+        "longitude-one/spatial-encoder": "^1.0.0-RC.1",
+        "longitude-one/spatial-decoder": "^1.0.0-RC.0"
     },
     "require-dev": {
         "ext-dom": "*",

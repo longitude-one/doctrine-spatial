@@ -91,6 +91,31 @@ described in the :doc:`configuration section <./Configuration>`.
         }
     }
 
+MySQL point with an explicit SRID
+--------------------------------
+
+On MySQL, map the property as ``#[ORM\Column(type: 'point')]`` and use
+``LongitudeOne\SpatialTypes\Types\Dimension2\Geometry\PointImmutable``
+for a non-empty XY Geometry Point with an explicit, nonzero SRID. For example,
+``new PointImmutable(2, 48, 4326)`` stores longitude 2 and latitude 48.
+Use Doctrine's usual ``persist()`` and ``flush()`` calls.
+
+* **Write.** Spatial Encoder produces the MySQL internal geometry value.
+  Doctrine binds its hexadecimal text as ``ParameterType::STRING`` and
+  ``UNHEX(?)`` converts that parameter to the binary value stored by MySQL.
+* **Read.** ``CONCAT('0x', HEX(point))`` returns a string containing the
+  hexadecimal internal value, including its SRID. Doctrine converts the hex
+  string to bytes and Spatial Decoder hydrates the immutable Geometry Point.
+  The projected value for a SQL ``NULL`` is ``NULL``.
+
+The stored SRID determines the PHP representation on read. Existing rows
+with a nonzero SRID also hydrate as Spatial Types ``PointImmutable``. Rows
+with SRID 0 hydrate as the legacy Doctrine Spatial ``Point``. Map a property
+that reads both kinds of rows with a union of those two PHP classes.
+
+The round trip was verified on MySQL 8.4.11 with Spatial Types 1.0.0-RC.1,
+Spatial Encoder 1.0.0-RC.1 and Spatial Decoder 1.0.0-RC.0.
+
 Seven examples with each geometric spatial types
 ---------------------------------------------------------------
 

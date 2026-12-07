@@ -61,9 +61,11 @@ class PlatformTest extends TestCase
         $geometryType = new GeometryPointType();
         $geometry = new GeometryPoint(1, 2);
 
-        foreach ([new MariaDB(), new MySql(), new PostgreSql(), new SqlServer()] as $platform) {
+        foreach ([new MariaDB(), new PostgreSql(), new SqlServer()] as $platform) {
             static::assertSame('POINT(1 2)', $platform->convertToDatabaseValue($geometryType, $geometry));
         }
+
+        static::assertSame('000000000101000000000000000000f03f0000000000000040', (new MySql())->convertToDatabaseValue($geometryType, $geometry));
 
         $geography = new GeographyPoint(1, 2);
 
@@ -182,7 +184,7 @@ class PlatformTest extends TestCase
     {
         yield 'MariaDB' => [new MariaDB(), 'ST_GeomFromText(column)', 'ST_AsBinary(column)'];
 
-        yield 'MySQL' => [new MySql(), 'ST_GeomFromText(column)', 'ST_AsBinary(column)'];
+        yield 'MySQL' => [new MySql(), 'UNHEX(column)', "CONCAT('0x', HEX(column))"];
 
         yield 'PostgreSQL' => [new PostgreSql(), 'ST_GeomFromEWKT(column)', 'ST_AsEWKB(column)'];
 
