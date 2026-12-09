@@ -82,6 +82,10 @@ abstract class AbstractSpatialType extends Type implements DoctrineSpatialTypeIn
             return (new MySql())->encodeGeometry($this, $value);
         }
 
+        if ($platform instanceof PostgreSQLPlatform && $value instanceof SpatialTypesValue) {
+            return (new PostgreSql())->encodeGeometry($this, $value);
+        }
+
         if (!$value instanceof SpatialInterface) {
             throw new InvalidValueException('Spatial column values must implement SpatialInterface');
         }
@@ -120,6 +124,10 @@ abstract class AbstractSpatialType extends Type implements DoctrineSpatialTypeIn
 
         $spatialPlatform = $this->getSpatialPlatform($platform);
         if ($spatialPlatform instanceof MySql && is_string($value) && str_starts_with($value, '0x')) {
+            return $spatialPlatform->decodeGeometry($this, $value);
+        }
+
+        if ($spatialPlatform instanceof PostgreSql) {
             return $spatialPlatform->decodeGeometry($this, $value);
         }
 

@@ -140,6 +140,24 @@ An empty GeometryCollection is supported. Writes with other empty
 geometry types, XYZ, XYM, XYZM, and types outside the table fail during
 conversion.
 
+PostgreSQL/PostGIS values and SRIDs
+-----------------------------------
+
+The existing Geometry and Geography mappings accept Spatial Types values.
+Change entity property types to accept the corresponding immutable Spatial
+Types classes returned by Doctrine, including when reading existing rows.
+The database columns and stored data can stay as they are.
+
+Doctrine writes EWKT using Spatial Encoder. Spatial Decoder reads Geometry
+as EWKB and Geography as EWKT, preserving coordinate order and dimensions.
+An explicit SRID is preserved. With the default SRID, Geometry is stored and
+reloaded with SRID 0 and Geography with SRID 4326. These defaults leave the
+object passed to Doctrine intact. Nullable columns hydrate SQL NULL as
+``null``.
+
+The integration was tested with Spatial Types 1.0.0-RC.1, Spatial Encoder
+1.0.0-RC.1, and Spatial Decoder 1.0.0-RC.0.
+
 Seven examples with each geometric spatial types
 ---------------------------------------------------------------
 

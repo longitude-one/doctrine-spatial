@@ -24,6 +24,7 @@ use Doctrine\ORM\Mapping\GeneratedValue;
 use Doctrine\ORM\Mapping\Id;
 use Doctrine\ORM\Mapping\Table;
 use LongitudeOne\Spatial\PHP\Types\Geometry\Point;
+use LongitudeOne\SpatialTypes\Interfaces\PointInterface as SpatialTypesValue;
 
 /**
  * Point entity.
@@ -43,7 +44,7 @@ class PointEntity implements SingleEntityInterface
     protected int $id;
 
     #[Column(type: 'point', nullable: true)]
-    protected Point $point;
+    protected Point|SpatialTypesValue $point;
 
     /**
      * Get id.
@@ -56,7 +57,7 @@ class PointEntity implements SingleEntityInterface
     /**
      * Get point.
      */
-    public function getPoint(): Point
+    public function getPoint(): Point|SpatialTypesValue
     {
         return $this->point;
     }

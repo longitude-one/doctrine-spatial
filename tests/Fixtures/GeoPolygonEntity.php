@@ -24,6 +24,7 @@ use Doctrine\ORM\Mapping\GeneratedValue;
 use Doctrine\ORM\Mapping\Id;
 use Doctrine\ORM\Mapping\Table;
 use LongitudeOne\Spatial\PHP\Types\Geography\Polygon;
+use LongitudeOne\SpatialTypes\Interfaces\PolygonInterface as SpatialTypesValue;
 
 /**
  * Polygon entity.
@@ -43,7 +44,7 @@ class GeoPolygonEntity implements SingleEntityInterface
     protected int $id;
 
     #[Column(type: 'geopolygon', nullable: true)]
-    protected Polygon $polygon;
+    protected Polygon|SpatialTypesValue $polygon;
 
     /**
      * Get id.
@@ -56,7 +57,7 @@ class GeoPolygonEntity implements SingleEntityInterface
     /**
      * Get polygon.
      */
-    public function getPolygon(): Polygon
+    public function getPolygon(): Polygon|SpatialTypesValue
     {
         return $this->polygon;
     }

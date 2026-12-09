@@ -28,6 +28,7 @@ use LongitudeOne\Spatial\PHP\Types\Geometry\Polygon;
 use LongitudeOne\Spatial\Tests\Helper\PersistantLineStringHelperTrait;
 use LongitudeOne\Spatial\Tests\Helper\PersistantPointHelperTrait;
 use LongitudeOne\Spatial\Tests\PersistOrmTestCase;
+use LongitudeOne\SpatialTypes\Types\Dimension2\Geometry\PolygonImmutable;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 
@@ -106,8 +107,9 @@ class GeometryWalkerTest extends PersistOrmTestCase
         static::assertIsArray($result);
         static::assertIsArray($result[0]);
         static::assertIsArray($result[1]);
-        static::assertInstanceOf(Polygon::class, $result[0][1]);
-        static::assertInstanceOf(Polygon::class, $result[1][1]);
+        $class = $entityManager->getConnection()->getDatabasePlatform() instanceof PostgreSQLPlatform ? PolygonImmutable::class : Polygon::class;
+        static::assertInstanceOf($class, $result[0][1]);
+        static::assertInstanceOf($class, $result[1][1]);
     }
 
     /**
