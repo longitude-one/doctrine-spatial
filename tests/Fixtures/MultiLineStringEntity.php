@@ -24,6 +24,7 @@ use Doctrine\ORM\Mapping\GeneratedValue;
 use Doctrine\ORM\Mapping\Id;
 use Doctrine\ORM\Mapping\Table;
 use LongitudeOne\Spatial\PHP\Types\Geometry\MultiLineString;
+use LongitudeOne\SpatialTypes\Interfaces\MultiLineStringInterface as SpatialTypesValue;
 
 /**
  * MultiLineString entity.
@@ -43,7 +44,7 @@ class MultiLineStringEntity implements SingleEntityInterface
     protected int $id;
 
     #[Column(type: 'multilinestring', nullable: true)]
-    protected MultiLineString $multiLineString;
+    protected MultiLineString|SpatialTypesValue $multiLineString;
 
     /**
      * Get id.
@@ -56,7 +57,7 @@ class MultiLineStringEntity implements SingleEntityInterface
     /**
      * Get multiLineString.
      */
-    public function getMultiLineString(): MultiLineString
+    public function getMultiLineString(): MultiLineString|SpatialTypesValue
     {
         return $this->multiLineString;
     }

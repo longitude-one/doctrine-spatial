@@ -22,7 +22,7 @@ use Doctrine\ORM\Mapping\Column;
 use Doctrine\ORM\Mapping\Entity;
 use Doctrine\ORM\Mapping\GeneratedValue;
 use Doctrine\ORM\Mapping\Id;
-use LongitudeOne\Spatial\PHP\Types\Geography\Point;
+use LongitudeOne\SpatialTypes\Types\Dimension2\Geography\PointImmutable;
 
 /**
  * Geography point entity specifying SRID.
@@ -41,7 +41,7 @@ class GeoPointSridEntity implements SingleEntityInterface
     protected int $id;
 
     #[Column(type: 'geopoint', nullable: true, options: ['srid' => 4326])]
-    protected Point $point;
+    protected ?PointImmutable $point = null;
 
     /**
      * Get id.
@@ -54,7 +54,7 @@ class GeoPointSridEntity implements SingleEntityInterface
     /**
      * Get geography.
      */
-    public function getPoint(): Point
+    public function getPoint(): ?PointImmutable
     {
         return $this->point;
     }
@@ -62,9 +62,9 @@ class GeoPointSridEntity implements SingleEntityInterface
     /**
      * Set geography.
      *
-     * @param Point $point point to set
+     * @param PointImmutable $point point to set
      */
-    public function setPoint(Point $point): self
+    public function setPoint(PointImmutable $point): self
     {
         $this->point = $point;
 

@@ -23,10 +23,9 @@ use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Types\Exception\TypeNotRegistered;
 use Doctrine\DBAL\Types\Type;
 use LongitudeOne\Spatial\DBAL\Types\Geography\PointType;
-use LongitudeOne\Spatial\Exception\InvalidValueException;
-use LongitudeOne\Spatial\PHP\Types\Geography\Point;
 use LongitudeOne\Spatial\Tests\Fixtures\GeoPointSridEntity;
 use LongitudeOne\Spatial\Tests\PersistOrmTestCase;
+use LongitudeOne\SpatialTypes\Types\Dimension2\Geography\PointImmutable;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 
@@ -58,17 +57,17 @@ class GeoPointSridTest extends PersistOrmTestCase
      */
     public function testFindGeographyBy(): void
     {
-        try {
-            $point = new Point(11, 11);
-        } catch (InvalidValueException $e) {
-            static::fail(sprintf('Unable to create a geography point (11 11): %s', $e->getMessage()));
-        }
+        $point = new PointImmutable(2, 48, 4326);
         $entity = new GeoPointSridEntity();
         $entity->setPoint($point);
+        $manager = $this->getEntityManager();
+        $manager->persist($entity);
+        $manager->flush();
+        $manager->clear();
 
-        /** @var GeoPointSridEntity[] $queryEntities */
-        $queryEntities = static::assertIsRetrievableByGeo($this->getEntityManager(), $entity, $point, 'findByPoint');
-        static::assertEquals(4326, $queryEntities[0]->getPoint()->getSrid());
+        $result = $manager->getRepository(GeoPointSridEntity::class)->findBy(['point' => $point]);
+        static::assertCount(1, $result);
+        static::assertEquals($point, $result[0]->getPoint());
     }
 
     /**
@@ -94,8 +93,7 @@ class GeoPointSridTest extends PersistOrmTestCase
      */
     public function testNullGeography(): void
     {
-        $entity = new GeoPointSridEntity();
-        static::assertIsRetrievableById($this->getEntityManager(), $entity);
+        static::assertNull($this->persistAndReload(new GeoPointSridEntity())->getPoint());
     }
 
     /**
@@ -103,16 +101,33 @@ class GeoPointSridTest extends PersistOrmTestCase
      */
     public function testPointGeographyById(): void
     {
+        $point = new PointImmutable(2, 48);
         $entity = new GeoPointSridEntity();
+        $entity->setPoint($point);
 
-        try {
-            $entity->setPoint(new Point(11, 11));
-        } catch (InvalidValueException $e) {
-            static::fail(sprintf('Unable to create a point (11 11): %s', $e->getMessage()));
-        }
+        $reloaded = $this->persistAndReload($entity);
+        static::assertSame(0, $point->getSrid());
+        static::assertEquals(new PointImmutable(2, 48, 4326), $reloaded->getPoint());
+        static::assertSame([4326, 2.0, 48.0], $this->getEntityManager()->getConnection()->fetchNumeric(
+            'SELECT ST_SRID(point), ST_X(point::geometry), ST_Y(point::geometry) FROM GeoPointSridEntity WHERE id = ?',
+            [$entity->getId()],
+        ));
+    }
 
-        /** @var GeoPointSridEntity $queryEntity */
-        $queryEntity = static::assertIsRetrievableById($this->getEntityManager(), $entity);
-        static::assertEquals(4326, $queryEntity->getPoint()->getSrid());
+    /**
+     * Reload an entity from PostGIS after flushing it.
+     *
+     * @param GeoPointSridEntity $entity entity to persist
+     */
+    private function persistAndReload(GeoPointSridEntity $entity): GeoPointSridEntity
+    {
+        $manager = $this->getEntityManager();
+        $manager->persist($entity);
+        $manager->flush();
+        $manager->clear();
+        $reloaded = $manager->find(GeoPointSridEntity::class, $entity->getId());
+        static::assertInstanceOf(GeoPointSridEntity::class, $reloaded);
+
+        return $reloaded;
     }
 }

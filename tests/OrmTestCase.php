@@ -125,6 +125,7 @@ use LongitudeOne\Spatial\Tests\Fixtures\PointEntity;
 use LongitudeOne\Spatial\Tests\Fixtures\PolygonEntity;
 use LongitudeOne\Spatial\Tests\Fixtures\SpatialTypesGeometryEntity;
 use LongitudeOne\Spatial\Tests\Fixtures\SpatialTypesPointEntity;
+use LongitudeOne\Spatial\Tests\Helper\PostGisSpatialComparator;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 
 // phpcs:disable Squiz.Commenting.FunctionCommentThrowTag.WrongNumber
@@ -293,6 +294,10 @@ abstract class OrmTestCase extends SpatialTestCase
                 $this->getPlatform()::class,
                 get_class($this)
             ));
+        }
+
+        if ($this->getPlatform() instanceof PostgreSQLPlatform) {
+            $this->registerComparator(new PostGisSpatialComparator());
         }
 
         $this->entityManager = $this->getEntityManager();

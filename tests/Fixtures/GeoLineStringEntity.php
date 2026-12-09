@@ -24,6 +24,7 @@ use Doctrine\ORM\Mapping\GeneratedValue;
 use Doctrine\ORM\Mapping\Id;
 use Doctrine\ORM\Mapping\Table;
 use LongitudeOne\Spatial\PHP\Types\Geography\LineString;
+use LongitudeOne\SpatialTypes\Interfaces\LineStringInterface as SpatialTypesValue;
 
 /**
  * LineString entity.
@@ -43,7 +44,7 @@ class GeoLineStringEntity implements SingleEntityInterface
     protected int $id;
 
     #[Column(type: 'geolinestring', nullable: true)]
-    protected LineString $lineString;
+    protected LineString|SpatialTypesValue $lineString;
 
     /**
      * Get id.
@@ -56,7 +57,7 @@ class GeoLineStringEntity implements SingleEntityInterface
     /**
      * Get lineString.
      */
-    public function getLineString(): LineString
+    public function getLineString(): LineString|SpatialTypesValue
     {
         return $this->lineString;
     }
