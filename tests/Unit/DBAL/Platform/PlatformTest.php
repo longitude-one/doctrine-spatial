@@ -61,10 +61,11 @@ class PlatformTest extends TestCase
         $geometryType = new GeometryPointType();
         $geometry = new GeometryPoint(1, 2);
 
-        foreach ([new MariaDB(), new PostgreSql(), new SqlServer()] as $platform) {
+        foreach ([new PostgreSql(), new SqlServer()] as $platform) {
             static::assertSame('POINT(1 2)', $platform->convertToDatabaseValue($geometryType, $geometry));
         }
 
+        static::assertSame('000000000101000000000000000000f03f0000000000000040', (new MariaDB())->convertToDatabaseValue($geometryType, $geometry));
         static::assertSame('000000000101000000000000000000f03f0000000000000040', (new MySql())->convertToDatabaseValue($geometryType, $geometry));
 
         $geography = new GeographyPoint(1, 2);
@@ -126,7 +127,7 @@ class PlatformTest extends TestCase
      */
     public static function geographySqlConversionProvider(): iterable
     {
-        yield 'MariaDB' => [new MariaDB(), 'ST_GeomFromText(column)', 'ST_AsBinary(column)'];
+        yield 'MariaDB' => [new MariaDB(), 'UNHEX(column)', "CONCAT('0x', HEX(column))"];
 
         yield 'MySQL' => [new MySql(), 'UNHEX(column)', "CONCAT('0x', HEX(column))"];
 
@@ -182,7 +183,7 @@ class PlatformTest extends TestCase
      */
     public static function sqlConversionProvider(): iterable
     {
-        yield 'MariaDB' => [new MariaDB(), 'ST_GeomFromText(column)', 'ST_AsBinary(column)'];
+        yield 'MariaDB' => [new MariaDB(), 'UNHEX(column)', "CONCAT('0x', HEX(column))"];
 
         yield 'MySQL' => [new MySql(), 'UNHEX(column)', "CONCAT('0x', HEX(column))"];
 

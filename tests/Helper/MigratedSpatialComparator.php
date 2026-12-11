@@ -26,12 +26,19 @@ use LongitudeOne\SpatialTypes\Interfaces\SpatialInterface;
 use SebastianBergmann\Comparator\ArrayComparator;
 
 /**
- * Compare existing ORM fixture expectations to hydrated PostGIS Spatial Types values.
+ * Compare existing ORM fixture expectations to hydrated Spatial Types values.
  *
  * @internal
  */
-final class PostGisSpatialComparator extends ArrayComparator
+final class MigratedSpatialComparator extends ArrayComparator
 {
+    /**
+     * @param bool $storeLegacySrid whether legacy writes include an SRID
+     */
+    public function __construct(private readonly bool $storeLegacySrid = true)
+    {
+    }
+
     /**
      * Apply only to a comparison between the legacy expectation and a migrated value.
      *
@@ -58,9 +65,10 @@ final class PostGisSpatialComparator extends ArrayComparator
         assert($expected instanceof LegacySpatialValue && $actual instanceof SpatialInterface);
         $family = $expected instanceof GeographyInterface ? SpatialModelEnum::GEOGRAPHY : SpatialModelEnum::GEOMETRY;
         $defaultSrid = SpatialModelEnum::GEOGRAPHY === $family ? 4326 : 0;
+        $expectedSrid = $this->storeLegacySrid ? $expected->getSrid() ?? $defaultSrid : 0;
 
         parent::assertEquals(
-            [$family, $expected->getSrid() ?? $defaultSrid, mb_strtoupper($expected->getType()), CoordinateDimensionEnum::XY, $expected->toArray()],
+            [$family, $expectedSrid, mb_strtoupper($expected->getType()), CoordinateDimensionEnum::XY, $expected->toArray()],
             [$actual->getFamily(), $actual->getSrid(), mb_strtoupper($actual->getType()->value), $actual->getDimension(), $actual->toArray()],
             $delta,
             $canonicalize,

@@ -18,10 +18,12 @@ declare(strict_types=1);
 
 namespace LongitudeOne\Spatial\DBAL\Platform;
 
+use LongitudeOne\Spatial\DBAL\Platform\Internal\MariaDbValueCodec;
 use LongitudeOne\Spatial\DBAL\Types\AbstractSpatialType;
 use LongitudeOne\Spatial\Exception\MissingArgumentException;
 use LongitudeOne\Spatial\Exception\UnsupportedTypeException;
 use LongitudeOne\Spatial\PHP\Types\SpatialInterface;
+use LongitudeOne\SpatialTypes\Interfaces\SpatialInterface as SpatialTypesValue;
 
 /**
  * MariaDB spatial platform.
@@ -33,7 +35,7 @@ use LongitudeOne\Spatial\PHP\Types\SpatialInterface;
 class MariaDB extends AbstractPlatform
 {
     /**
-     * Convert binary data to a php value.
+     * Convert a legacy spatial value to a hexadecimal MariaDB parameter.
      *
      * @param AbstractSpatialType $type  The spatial type
      * @param SpatialInterface    $value The geometry object
@@ -42,11 +44,9 @@ class MariaDB extends AbstractPlatform
      */
     public function convertToDatabaseValue(AbstractSpatialType $type, SpatialInterface $value): string
     {
-        if (!$type->supportsPlatform($this)) {
-            throw new UnsupportedTypeException(sprintf('Platform %s is not currently supported.', $this::class));
-        }
+        $this->checkSupportedType($type);
 
-        return sprintf('%s(%s)', mb_strtoupper($value->getType()), $value);
+        return (new MariaDbValueCodec())->encodeLegacy($value);
     }
 
     /**
@@ -57,7 +57,7 @@ class MariaDB extends AbstractPlatform
      */
     public function convertToDatabaseValueSql(AbstractSpatialType $type, $sqlExpr): string
     {
-        return sprintf('ST_GeomFromText(%s)', $sqlExpr);
+        return sprintf('UNHEX(%s)', $sqlExpr);
     }
 
     /**
@@ -68,7 +68,35 @@ class MariaDB extends AbstractPlatform
      */
     public function convertToPhpValueSql(AbstractSpatialType $type, $sqlExpr): string
     {
-        return sprintf('ST_AsBinary(%s)', $sqlExpr);
+        return sprintf("CONCAT('0x', HEX(%s))", $sqlExpr);
+    }
+
+    /**
+     * Hydrate MariaDB's SRID-prefixed bytes using the mapped family.
+     *
+     * @param AbstractSpatialType $type  the mapped type
+     * @param string              $value the hexadecimal projection prefixed with 0x
+     *
+     * @internal
+     */
+    public function decodeGeometry(AbstractSpatialType $type, string $value): SpatialTypesValue
+    {
+        return (new MariaDbValueCodec())->decodeGeometry($type, $value);
+    }
+
+    /**
+     * Encode the mapped value as MariaDB's SRID-prefixed bytes.
+     *
+     * @param AbstractSpatialType $type  the mapped type
+     * @param SpatialTypesValue   $value the value to store
+     *
+     * @internal
+     */
+    public function encodeGeometry(AbstractSpatialType $type, SpatialTypesValue $value): string
+    {
+        $this->checkSupportedType($type);
+
+        return (new MariaDbValueCodec())->encodeGeometry($type, $value);
     }
 
     /**
@@ -89,5 +117,17 @@ class MariaDB extends AbstractPlatform
         }
 
         return mb_strtoupper($type->getSQLType());
+    }
+
+    /**
+     * Confirm the mapped type is available on MariaDB.
+     *
+     * @param AbstractSpatialType $type the mapped type
+     */
+    private function checkSupportedType(AbstractSpatialType $type): void
+    {
+        if (!$type->supportsPlatform($this)) {
+            throw new UnsupportedTypeException(sprintf('Type %s is not currently supported on platform %s.', $type::class, $this::class));
+        }
     }
 }

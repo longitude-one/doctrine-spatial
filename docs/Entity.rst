@@ -140,6 +140,38 @@ An empty GeometryCollection is supported. Writes with other empty
 geometry types, XYZ, XYM, XYZM, and types outside the table fail during
 conversion.
 
+MariaDB values and SRIDs
+-----------------------
+
+The MariaDB mappings accept Spatial Types values on insert and update, and
+hydrate supported spatial columns as immutable Spatial Types objects. The
+mapping supplies the Geometry or Geography family. The generic ``geography``
+mapping declares a MariaDB ``GEOMETRY`` column.
+
+The supported XY types are Point, LineString, Polygon, MultiPoint,
+MultiLineString, MultiPolygon, and GeometryCollection, including nested
+collections. MariaDB preserves coordinate values and their X/Y order for
+geographic and projected SRIDs. An explicit SRID is written to the column and
+restored when Doctrine reloads it, including on rows inserted directly in SQL.
+A Spatial Types value with the default SRID or an explicit SRID of 0 stores
+and reloads 0. Existing writes with legacy Doctrine Spatial objects still
+store SRID 0.
+
+On writes, ``MariaDbEncoderStrategy`` produces MariaDB's SRID-prefixed bytes.
+Doctrine binds their hexadecimal representation as a string and applies
+``UNHEX(?)``. For reads, ``CONCAT('0x', HEX(column))`` returns an ASCII
+string through PDO MySQL. Doctrine converts the hex back to bytes for
+``MariaDbDecoderStrategy``. The SRID is part of the MariaDB value, whereas
+``ST_AsBinary(column)`` exports standard WKB without the SRID. Use
+``ST_SRID(column)`` to check the stored SRID in SQL.
+
+Nullable columns accept SQL NULL on insert and update and hydrate it as
+``null``. Empty GeometryCollections are supported. Other empty types,
+XYZ, XYM, XYZM, and types outside the supported list fail during conversion.
+
+The integration was tested with Spatial Types 1.0.0-RC.1, Spatial Encoder
+1.0.0-RC.2, and Spatial Decoder 1.0.0-RC.1 on MariaDB 10.11.20 and 12.3.2.
+
 PostgreSQL/PostGIS values and SRIDs
 -----------------------------------
 
