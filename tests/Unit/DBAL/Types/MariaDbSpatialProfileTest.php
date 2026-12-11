@@ -19,9 +19,13 @@ declare(strict_types=1);
 namespace LongitudeOne\Spatial\Tests\Unit\DBAL\Types;
 
 use Doctrine\DBAL\Platforms\MariaDBPlatform;
+use LongitudeOne\Spatial\DBAL\Platform\Internal\MariaDbValueCodec;
+use LongitudeOne\Spatial\DBAL\Platform\MariaDB;
+use LongitudeOne\Spatial\DBAL\Types\AbstractSpatialType;
 use LongitudeOne\Spatial\DBAL\Types\Geometry\PointType;
 use LongitudeOne\Spatial\DBAL\Types\GeometryType;
 use LongitudeOne\Spatial\Exception\InvalidValueException;
+use LongitudeOne\Spatial\PHP\Types\Geometry\Point as LegacyPoint;
 use LongitudeOne\SpatialEncoder\Exception\UnsupportedDimensionException;
 use LongitudeOne\SpatialEncoder\Exception\UnsupportedSpatialTypeException;
 use LongitudeOne\SpatialTypes\Interfaces\SpatialInterface;
@@ -32,17 +36,19 @@ use LongitudeOne\SpatialTypes\Types\Dimension2\Geometry\PointImmutable;
 use LongitudeOne\SpatialTypes\Types\Dimension3m\Geometry\PointImmutable as PointM;
 use LongitudeOne\SpatialTypes\Types\Dimension3z\Geometry\PointImmutable as PointZ;
 use LongitudeOne\SpatialTypes\Types\Dimension4zm\Geometry\PointImmutable as PointZM;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The MariaDB XY profile rejects unsupported values during DBAL conversion.
+ * The MariaDB XY profile and its compatibility with legacy DBAL values.
  *
  * @internal
- *
- * @coversNothing
  */
+#[CoversClass(AbstractSpatialType::class)]
+#[CoversClass(MariaDB::class)]
+#[CoversClass(MariaDbValueCodec::class)]
 #[Group('php')]
 class MariaDbSpatialProfileTest extends TestCase
 {
@@ -66,6 +72,42 @@ class MariaDbSpatialProfileTest extends TestCase
         $this->expectExceptionMessageIsOrContains('Invalid hexadecimal MariaDB geometry');
 
         (new GeometryType())->convertToPHPValue('0xzz', new MariaDBPlatform());
+    }
+
+    /**
+     * Continue accepting standard WKT and WKB projections from existing queries.
+     *
+     * @param string $projection the legacy query result
+     */
+    #[DataProvider('legacyProjectionProvider')]
+    public function testLegacyProjectionHydratesLegacyPoint(string $projection): void
+    {
+        $result = (new PointType())->convertToPHPValue($projection, new MariaDBPlatform());
+
+        static::assertEquals(new LegacyPoint(2, 48), $result);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function legacyProjectionProvider(): iterable
+    {
+        yield 'WKT' => ['POINT(2 48)'];
+
+        yield 'WKB' => [pack('CVee', 1, 1, 2.0, 48.0)];
+    }
+
+    /**
+     * Legacy point writes still store a zero SRID and hydrate as a Spatial Types point.
+     */
+    public function testLegacyWriteRoundTripKeepsSridZero(): void
+    {
+        $type = new PointType();
+        $platform = new MariaDBPlatform();
+        $hex = $type->convertToDatabaseValue(new LegacyPoint(2, 48, 4326), $platform);
+
+        static::assertSame('00000000010100000000000000000000400000000000004840', $hex);
+        static::assertEquals(new PointImmutable(2, 48, 0), $type->convertToPHPValue('0x'.$hex, $platform));
     }
 
     /**
