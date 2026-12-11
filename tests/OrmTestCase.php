@@ -125,7 +125,7 @@ use LongitudeOne\Spatial\Tests\Fixtures\PointEntity;
 use LongitudeOne\Spatial\Tests\Fixtures\PolygonEntity;
 use LongitudeOne\Spatial\Tests\Fixtures\SpatialTypesGeometryEntity;
 use LongitudeOne\Spatial\Tests\Fixtures\SpatialTypesPointEntity;
-use LongitudeOne\Spatial\Tests\Helper\PostGisSpatialComparator;
+use LongitudeOne\Spatial\Tests\Helper\MigratedSpatialComparator;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 
 // phpcs:disable Squiz.Commenting.FunctionCommentThrowTag.WrongNumber
@@ -297,7 +297,9 @@ abstract class OrmTestCase extends SpatialTestCase
         }
 
         if ($this->getPlatform() instanceof PostgreSQLPlatform) {
-            $this->registerComparator(new PostGisSpatialComparator());
+            $this->registerComparator(new MigratedSpatialComparator());
+        } elseif ($this->getPlatform() instanceof MariaDBPlatform) {
+            $this->registerComparator(new MigratedSpatialComparator(storeLegacySrid: false));
         }
 
         $this->entityManager = $this->getEntityManager();

@@ -82,6 +82,10 @@ abstract class AbstractSpatialType extends Type implements DoctrineSpatialTypeIn
             return (new MySql())->encodeGeometry($this, $value);
         }
 
+        if ($platform instanceof MariaDBPlatform && $value instanceof SpatialTypesValue) {
+            return (new MariaDB())->encodeGeometry($this, $value);
+        }
+
         if ($platform instanceof PostgreSQLPlatform && $value instanceof SpatialTypesValue) {
             return (new PostgreSql())->encodeGeometry($this, $value);
         }
@@ -123,7 +127,8 @@ abstract class AbstractSpatialType extends Type implements DoctrineSpatialTypeIn
         }
 
         $spatialPlatform = $this->getSpatialPlatform($platform);
-        if ($spatialPlatform instanceof MySql && is_string($value) && str_starts_with($value, '0x')) {
+        if (($spatialPlatform instanceof MySql || $spatialPlatform instanceof MariaDB)
+            && is_string($value) && str_starts_with($value, '0x')) {
             return $spatialPlatform->decodeGeometry($this, $value);
         }
 
