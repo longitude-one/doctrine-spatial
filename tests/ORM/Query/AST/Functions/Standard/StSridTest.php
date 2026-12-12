@@ -127,9 +127,15 @@ class StSridTest extends PersistOrmTestCase
         static::assertIsArray($result);
         static::assertIsArray($result[0]);
         static::assertCount(1, $result[0]);
-        if ($this->getPlatform() instanceof MySQLPlatform || $this->getPlatform() instanceof MariaDBPlatform || $this->getPlatform() instanceof SQLServerPlatform) {
+        if ($this->getPlatform() instanceof MySQLPlatform || $this->getPlatform() instanceof MariaDBPlatform) {
             // MySQL and MariaDB are returning 0 insteadof 2154
             static::markTestSkipped('SRID autosave not implemented in Abstraction of MySQL');
+        }
+
+        if ($this->getPlatform() instanceof SQLServerPlatform) {
+            static::assertContains($result[0][1], [2154, '2154']);
+
+            return;
         }
 
         static::assertSame(2154, $result[0][1]);

@@ -69,7 +69,7 @@ class SpSridTest extends PersistOrmTestCase
         static::assertIsArray($result);
         static::assertCount(1, $result);
         static::assertIsArray($result[0]);
-        static::assertSame('4326', $result[0][1]);
+        static::assertContains($result[0][1], ['4326', 4326]);
     }
 
     /**
@@ -89,8 +89,6 @@ class SpSridTest extends PersistOrmTestCase
         static::assertIsArray($result[0]);
         static::assertCount(1, $result[0]);
 
-        static::markTestSkipped('The Longitude One Spatial extension is not yet able to store the SRID in SQL Server. The test is skipped until the feature is implemented.');
-        // When SRID will be storable in SQL Server, the following assertion will be valid.
-        // Add a test to assert that $result[0][1] is a string equal to '2154'.
+        static::assertContains($result[0][1], ['2154', 2154]);
     }
 }
