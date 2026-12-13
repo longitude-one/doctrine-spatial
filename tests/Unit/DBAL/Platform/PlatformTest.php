@@ -61,9 +61,8 @@ class PlatformTest extends TestCase
         $geometryType = new GeometryPointType();
         $geometry = new GeometryPoint(1, 2);
 
-        foreach ([new PostgreSql(), new SqlServer()] as $platform) {
-            static::assertSame('POINT(1 2)', $platform->convertToDatabaseValue($geometryType, $geometry));
-        }
+        static::assertSame('POINT(1 2)', (new PostgreSql())->convertToDatabaseValue($geometryType, $geometry));
+        static::assertSame('B0;0101000000000000000000f03f0000000000000040', (new SqlServer())->convertToDatabaseValue($geometryType, $geometry));
 
         static::assertSame('000000000101000000000000000000f03f0000000000000040', (new MariaDB())->convertToDatabaseValue($geometryType, $geometry));
         static::assertSame('000000000101000000000000000000f03f0000000000000040', (new MySql())->convertToDatabaseValue($geometryType, $geometry));
@@ -132,8 +131,6 @@ class PlatformTest extends TestCase
         yield 'MySQL' => [new MySql(), 'UNHEX(column)', "CONCAT('0x', HEX(column))"];
 
         yield 'PostgreSQL' => [new PostgreSql(), 'ST_GeographyFromText(column)', 'ST_AsEWKT(column)'];
-
-        yield 'SQL Server' => [new SqlServer(), 'geography::STGeomFromText(column, 4326)', 'column.STAsBinary()'];
     }
 
     /**
@@ -188,8 +185,6 @@ class PlatformTest extends TestCase
         yield 'MySQL' => [new MySql(), 'UNHEX(column)', "CONCAT('0x', HEX(column))"];
 
         yield 'PostgreSQL' => [new PostgreSql(), 'ST_GeomFromEWKT(column)', 'ST_AsEWKB(column)'];
-
-        yield 'SQL Server' => [new SqlServer(), 'geometry::STGeomFromText(column, 0)', 'column.STAsBinary()'];
     }
 
     /**

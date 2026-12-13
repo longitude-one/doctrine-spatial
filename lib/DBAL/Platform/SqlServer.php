@@ -18,6 +18,7 @@ declare(strict_types=1);
 
 namespace LongitudeOne\Spatial\DBAL\Platform;
 
+use LongitudeOne\Spatial\DBAL\Platform\Internal\SqlServerValueCodec;
 use LongitudeOne\Spatial\DBAL\Types\AbstractSpatialType;
 use LongitudeOne\Spatial\Exception\InvalidValueException;
 use LongitudeOne\Spatial\Exception\MissingArgumentException;
@@ -50,7 +51,7 @@ class SqlServer extends AbstractPlatform
             throw new UnsupportedTypeException(sprintf('Platform %s is not currently supported.', $this::class));
         }
 
-        return sprintf('%s(%s)', mb_strtoupper($value->getType()), $value);
+        return (new SqlServerValueCodec())->encodeLegacy($type, $value);
     }
 
     /**
@@ -61,13 +62,27 @@ class SqlServer extends AbstractPlatform
      */
     public function convertToDatabaseValueSql(AbstractSpatialType $type, $sqlExpr): string
     {
-        $type = parent::checkType([], $type);
+        $family = SpatialInterface::GEOGRAPHY === $type->getTypeFamily() ? 'geography' : 'geometry';
 
-        if (SpatialInterface::GEOGRAPHY === $type->getSQLType()) {
-            return sprintf('geography::STGeomFromText(%s, %d)', $sqlExpr, self::DEFAULT_SRID);
-        }
-
-        return sprintf('geometry::STGeomFromText(%s, 0)', $sqlExpr);
+        // A constructor can return an invalid shape or a valid V2 shape. Reject both in the
+        // statement itself. A scalar expression cannot THROW, so force a conversion error
+        // on the rejected branch, without including the user's coordinates in the error.
+        return <<<SQL
+            (SELECT CASE
+                WHEN token IS NULL THEN NULL
+                WHEN shape.STIsValid() = 1 AND SUBSTRING(CAST(shape AS varbinary(max)), 5, 1) = 0x01 THEN shape
+                ELSE CAST(CONCAT('InvalidOrUnsupportedSpatialValue', LEFT(token, 1)) AS {$family})
+            END
+            FROM (VALUES (CONVERT(varchar(max), {$sqlExpr}))) AS binding(token)
+            CROSS APPLY (VALUES (CHARINDEX(';', token))) AS delimiter(pos)
+            CROSS APPLY (VALUES (CONVERT(int, SUBSTRING(token, 2, pos - 2)),
+                SUBSTRING(token, pos + 1, 2147483647))) AS parts(srid, payload)
+            CROSS APPLY (VALUES (CASE LEFT(token, 1)
+                WHEN 'N' THEN CAST(CONVERT(varbinary(max), payload, 2) AS {$family})
+                WHEN 'T' THEN {$family}::STGeomFromText(payload, srid)
+                WHEN 'B' THEN {$family}::STGeomFromWKB(CONVERT(varbinary(max), payload, 2), srid)
+            END)) AS candidate(shape))
+            SQL;
     }
 
     /**
@@ -78,7 +93,7 @@ class SqlServer extends AbstractPlatform
      */
     public function convertToPhpValueSql(AbstractSpatialType $type, $sqlExpr): string
     {
-        return sprintf('%s.STAsBinary()', $sqlExpr);
+        return sprintf('CAST(%s AS varbinary(max))', $sqlExpr);
     }
 
     /**
@@ -137,7 +152,7 @@ class SqlServer extends AbstractPlatform
     {
         $type = parent::checkType($column, $type);
 
-        if (SpatialInterface::GEOGRAPHY === $type->getSQLType()) {
+        if (SpatialInterface::GEOGRAPHY === $type->getTypeFamily()) {
             return 'GEOGRAPHY';
         }
 

@@ -190,6 +190,113 @@ object passed to Doctrine intact. Nullable columns hydrate SQL NULL as
 The integration was tested with Spatial Types 1.0.0-RC.1, Spatial Encoder
 1.0.0-RC.1, and Spatial Decoder 1.0.0-RC.0.
 
+SQL Server values and SRIDs
+---------------------------
+
+The ``geometry`` and ``geography`` mappings accept Point, LineString, Polygon,
+MultiPoint, MultiLineString, MultiPolygon and GeometryCollection, including
+nested collections. Each value has one family, SRID and coordinate layout
+(XY, XYZ, XYM or XYZM). A dedicated mapping also checks the shape type.
+Coordinates remain X/Y, or longitude/latitude for Geography. Doctrine never
+reprojects coordinates. Use matching SRIDs in spatial predicates.
+
+Geometry accepts SRIDs from 0 to 999999. An omitted SRID and an explicit
+zero both mean 0. Geography requires an explicit SRID in SQL Server's
+``sys.spatial_reference_systems`` within the native V1 range 4120–4999,
+for example 4326 or 4269. An omitted or zero Geography SRID fails even
+when the column mapping specifies an SRID.
+
+Migration
+~~~~~~~~~
+
+* Update entity properties, accessors and constructors to accept immutable
+  Spatial Types objects on reload. Legacy XY objects still work as inputs
+  under the same SRID rules. Replace a value to update its coordinates or
+  SRID, then call ``flush()``. A nullable field accepts and returns PHP ``null``.
+* The generic ``geometry`` and ``geography`` column declarations are unchanged.
+  Earlier versions could declare ``geopoint``, ``geolinestring`` and
+  ``geopolygon`` columns as ``GEOMETRY``. These mappings now declare
+  ``GEOGRAPHY``. Inspect the actual columns before deploying the new mappings.
+* For each affected ``GEOMETRY`` column, confirm the source reference system
+  and coordinate order from your data source. Earlier writes could discard
+  the supplied SRID. If the data is planar, retain a Geometry mapping or
+  transform the coordinates separately. Changing the SRID alone cannot
+  transform coordinates.
+* To migrate geographic data, populate a replacement ``GEOGRAPHY`` column
+  using the verified longitude, latitude and supported SRID. Preserve NULL
+  and check ring orientation, validity, dimensions, ``STSrid`` and
+  ``AsTextZM()`` before switching columns. Keep the original data until
+  you have verified the migration. Never reinterpret raw Geometry bytes as
+  Geography bytes, since Geography stores latitude first.
+
+Storage and query limits
+~~~~~~~~~~~~~~~~~~~~~~~~
+
+Doctrine selects one format for the entire object. SQL NULL bypasses the
+codecs. An empty object remains a spatial value.
+
+1. If no descendant has coordinates, native V1 bytes preserve the declared
+   dimension and all empty members. SQL Server casts the bytes to the
+   mapped family.
+2. If a populated collection contains a Point EMPTY anywhere, including in
+   a MultiPoint, ``STGeomFromText`` receives SQL Server WKT. For example,
+   ``MULTIPOINT (EMPTY, (2 48 NULL 59))`` preserves a measure without Z.
+   Only this text conversion may change negative zero to positive zero.
+3. All other populated values use ISO WKB with ``STGeomFromWKB``. An empty
+   LineString, Polygon or MultiPoint alongside a populated Point stays on
+   this path.
+
+Each constructor receives the actual SRID. The write expression checks
+``STIsValid()`` and the native version before storing a value. Invalid shapes,
+empty vertices, missing ordinates, curves, FullGlobe and V2 values fail.
+Even valid Geography values can require V2, including near-antipodal lines
+and polygons covering more than a hemisphere. Check existing data before
+upgrading. The native decoder rejects invalid or unsupported rows.
+
+With the native ``sqlsrv`` driver, set the DBAL connection option
+``'charset' => 'UTF-8'`` for text parameters. With the default character
+set, SQL Server can reject a nine-character ``STRelate`` pattern with
+error 24109. This option leaves the binary read projection unchanged.
+
+Direct DBAL access
+~~~~~~~~~~~~~~~~~~
+
+The ORM applies the type's SQL expressions automatically. DBAL 4.6
+``Connection::insert()`` and ``update()`` do not. For direct DBAL writes,
+use the registered type and its SQL expression together. Assuming a
+registered ``geography`` mapping and an existing row with ID 1, the following
+example updates and reads a point.
+
+.. code-block:: php
+
+    use Doctrine\DBAL\Types\Type;
+    use LongitudeOne\SpatialTypes\Types\Dimension2\Geography\PointImmutable;
+
+    $type = Type::getType('geography');
+    $platform = $connection->getDatabasePlatform();
+    $write = $type->convertToDatabaseValueSQL('?', $platform);
+    $statement = $connection->prepare("UPDATE places SET location = {$write} WHERE id = 1");
+    $statement->bindValue(1, new PointImmutable(2, 48, 4326), $type);
+    $statement->executeStatement();
+
+    $read = $type->convertToPHPValueSQL('location', $platform);
+    $bytes = $connection->fetchOne("SELECT {$read} FROM places WHERE id = 1");
+    $location = $type->convertToPHPValue($bytes, $platform);
+
+PDO_SQLSRV and SQLSRV bind one private string per non-null value. It carries
+a format tag, the constructor SRID when needed and either text or hex bytes.
+Do not pass that parameter directly to a DQL function expecting WKT or WKB.
+For scalar queries, use ``STSrid`` for the stored SRID and ``AsTextZM()`` for
+text with optional ordinates. For hydration, the read expression always
+projects ``CAST(location AS varbinary(max))``. Pass the raw string or stream
+to the type without hex conversion or character decoding.
+
+The SQL Server persistence tests used SQL Server 2017 (14.0.3530.2),
+2022 (16.0.4335.5) and 2025 (17.0.5075.4), PHP 8.4.24, PDO_SQLSRV
+and SQLSRV 5.13.3, DBAL 4.6.0 and ORM 3.8.0. The spatial packages were
+Spatial Types 1.0.0-RC.1, Spatial Encoder 1.0.0-RC.3 and Spatial Decoder
+1.0.0-RC.2.
+
 Seven examples with each geometric spatial types
 ---------------------------------------------------------------
 

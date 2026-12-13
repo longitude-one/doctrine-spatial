@@ -80,7 +80,7 @@ trait PersistantPointHelperTrait
      */
     protected function persistDallasGeography(): GeographyEntity
     {
-        return $this->persistGeographicPoint(self::createGeographyPoint('Dallas', '-96.803889', '32.782778'));
+        return $this->createAndPersistGeographicPoint('Dallas', '-96.803889', '32.782778', 4326);
     }
 
     /**
@@ -120,7 +120,7 @@ trait PersistantPointHelperTrait
      */
     protected function persistLosAngelesGeography(): GeographyEntity
     {
-        return $this->persistGeographicPoint(self::createLosAngelesGeography());
+        return $this->persistGeographyLosAngeles();
     }
 
     /**
@@ -136,7 +136,10 @@ trait PersistantPointHelperTrait
      */
     protected function persistNewYorkGeography(): GeographyEntity
     {
-        return $this->persistGeographicPoint(self::createNewYorkGeography());
+        $point = self::createNewYorkGeography();
+        $point->setSrid(4326);
+
+        return $this->persistGeographicPoint($point);
     }
 
     /**

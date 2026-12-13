@@ -25,6 +25,7 @@ use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Platforms\SQLServerPlatform;
 use Doctrine\DBAL\Types\Exception\TypeNotRegistered;
 use Doctrine\DBAL\Types\Type;
+use LongitudeOne\Spatial\DBAL\Platform\Internal\SqlServerValueCodec;
 use LongitudeOne\Spatial\DBAL\Platform\MariaDB;
 use LongitudeOne\Spatial\DBAL\Platform\MySql;
 use LongitudeOne\Spatial\DBAL\Platform\PlatformInterface;
@@ -78,16 +79,15 @@ abstract class AbstractSpatialType extends Type implements DoctrineSpatialTypeIn
             return null;
         }
 
-        if ($platform instanceof MySQLPlatform && $value instanceof SpatialTypesValue) {
-            return (new MySql())->encodeGeometry($this, $value);
-        }
+        if ($value instanceof SpatialTypesValue) {
+            $spatialPlatform = $this->getSpatialPlatform($platform);
+            if ($spatialPlatform instanceof SqlServer) {
+                return (new SqlServerValueCodec())->encodeGeometry($this, $value);
+            }
 
-        if ($platform instanceof MariaDBPlatform && $value instanceof SpatialTypesValue) {
-            return (new MariaDB())->encodeGeometry($this, $value);
-        }
-
-        if ($platform instanceof PostgreSQLPlatform && $value instanceof SpatialTypesValue) {
-            return (new PostgreSql())->encodeGeometry($this, $value);
+            if ($spatialPlatform instanceof MySql || $spatialPlatform instanceof MariaDB || $spatialPlatform instanceof PostgreSql) {
+                return $spatialPlatform->encodeGeometry($this, $value);
+            }
         }
 
         if (!$value instanceof SpatialInterface) {
@@ -127,6 +127,10 @@ abstract class AbstractSpatialType extends Type implements DoctrineSpatialTypeIn
         }
 
         $spatialPlatform = $this->getSpatialPlatform($platform);
+        if ($spatialPlatform instanceof SqlServer) {
+            return (new SqlServerValueCodec())->decodeGeometry($this, $value);
+        }
+
         if (($spatialPlatform instanceof MySql || $spatialPlatform instanceof MariaDB)
             && is_string($value) && str_starts_with($value, '0x')) {
             return $spatialPlatform->decodeGeometry($this, $value);

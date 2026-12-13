@@ -209,6 +209,13 @@ jobs:
       - name: Copy test suites
         run: cp .github/phpunit.*.xml .
 
+      - name: Run the SQL Server suite with the native SQLSRV driver
+        run: |
+          sed -e 's/value="pdo_sqlsrv"/value="sqlsrv"/' \
+              -e 's/TrustServerCertificate=1/TrustServerCertificate=1,CharacterSet=UTF-8/' \
+              phpunit.sqlserver.xml > phpunit.sqlsrv.xml
+          vendor/bin/phpunit -c phpunit.sqlsrv.xml
+
       - name: Run complete test suite and generate Clover coverage
         run: composer coverage-ci
 
@@ -314,6 +321,13 @@ jobs:
 
       - name: Copy test suites
         run: cp .github/phpunit.*.xml .
+
+      - name: Run the SQL Server suite with the native SQLSRV driver
+        run: |
+          sed -e 's/value="pdo_sqlsrv"/value="sqlsrv"/' \
+              -e 's/TrustServerCertificate=1/TrustServerCertificate=1,CharacterSet=UTF-8/' \
+              phpunit.sqlserver.xml > phpunit.sqlsrv.xml
+          vendor/bin/phpunit -c phpunit.sqlsrv.xml
 
       - name: Run complete test suite
         run: composer run-script test
