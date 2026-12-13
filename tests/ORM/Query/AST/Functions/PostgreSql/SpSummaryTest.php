@@ -23,15 +23,15 @@ use Doctrine\ORM\Exception\ORMException;
 use Doctrine\ORM\OptimisticLockException;
 use LongitudeOne\Spatial\Exception\InvalidValueException;
 use LongitudeOne\Spatial\ORM\Query\AST\Functions\PostgreSql\SpSummary;
-use LongitudeOne\Spatial\PHP\Types\Geography\LineString as GeographyLineString;
-use LongitudeOne\Spatial\PHP\Types\Geography\Point as GeographyPoint;
-use LongitudeOne\Spatial\PHP\Types\Geography\Polygon as GeographyPolygon;
-use LongitudeOne\Spatial\PHP\Types\Geometry\LineString as GeometryLineString;
-use LongitudeOne\Spatial\PHP\Types\Geometry\Point as GeometryPoint;
-use LongitudeOne\Spatial\PHP\Types\Geometry\Polygon as GeometryPolygon;
 use LongitudeOne\Spatial\Tests\Fixtures\GeographyEntity;
 use LongitudeOne\Spatial\Tests\Fixtures\GeometryEntity;
 use LongitudeOne\Spatial\Tests\PersistOrmTestCase;
+use LongitudeOne\SpatialTypes\Types\Dimension2\Geography\LineStringImmutable as GeographyLineString;
+use LongitudeOne\SpatialTypes\Types\Dimension2\Geography\PointImmutable as GeographyPoint;
+use LongitudeOne\SpatialTypes\Types\Dimension2\Geography\PolygonImmutable as GeographyPolygon;
+use LongitudeOne\SpatialTypes\Types\Dimension2\Geometry\LineStringImmutable as GeometryLineString;
+use LongitudeOne\SpatialTypes\Types\Dimension2\Geometry\PointImmutable as GeometryPoint;
+use LongitudeOne\SpatialTypes\Types\Dimension2\Geometry\PolygonImmutable as GeometryPolygon;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 
@@ -72,7 +72,7 @@ class SpSummaryTest extends PersistOrmTestCase
     public function testSelectStSummaryGeography(): void
     {
         $point = new GeographyEntity();
-        $point->setGeography(new GeographyPoint(5, 5));
+        $point->setGeography(new GeographyPoint(5, 5, 4326));
         $this->getEntityManager()->persist($point);
 
         $linestring = new GeographyEntity();
@@ -80,7 +80,7 @@ class SpSummaryTest extends PersistOrmTestCase
             [1, 1],
             [2, 2],
             [3, 3],
-        ]));
+        ], 4326));
         $this->getEntityManager()->persist($linestring);
 
         $polygon = new GeographyEntity();
@@ -90,7 +90,7 @@ class SpSummaryTest extends PersistOrmTestCase
             [10, 10],
             [0, 10],
             [0, 0],
-        ]]));
+        ]], 4326));
         $this->getEntityManager()->persist($polygon);
         $this->getEntityManager()->flush();
         $this->getEntityManager()->clear();

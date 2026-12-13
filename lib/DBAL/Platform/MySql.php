@@ -18,14 +18,13 @@ declare(strict_types=1);
 
 namespace LongitudeOne\Spatial\DBAL\Platform;
 
+use LongitudeOne\Core\Enum\SpatialModelEnum;
 use LongitudeOne\Spatial\DBAL\Platform\Internal\MySqlValueCodec;
 use LongitudeOne\Spatial\DBAL\Types\AbstractSpatialType;
 use LongitudeOne\Spatial\Exception\InvalidValueException;
 use LongitudeOne\Spatial\Exception\MissingArgumentException;
 use LongitudeOne\Spatial\Exception\UnsupportedTypeException;
-use LongitudeOne\Spatial\PHP\Types\Geometry\Point;
-use LongitudeOne\Spatial\PHP\Types\SpatialInterface;
-use LongitudeOne\SpatialTypes\Interfaces\SpatialInterface as SpatialTypesValue;
+use LongitudeOne\SpatialTypes\Interfaces\SpatialInterface;
 use LongitudeOne\SpatialTypes\Types\Dimension2\Geometry\PointImmutable;
 
 /**
@@ -38,10 +37,10 @@ use LongitudeOne\SpatialTypes\Types\Dimension2\Geometry\PointImmutable;
 class MySql extends AbstractPlatform
 {
     /**
-     * Convert a legacy spatial object to a hexadecimal MySQL parameter.
+     * Convert a Spatial Types value to a hexadecimal MySQL parameter.
      *
      * @param AbstractSpatialType $type  the mapped Doctrine type
-     * @param SpatialInterface    $value the legacy geometry object
+     * @param SpatialInterface    $value the Spatial Types value to encode
      *
      * @throws UnsupportedTypeException when the mapped type does not support MySQL
      */
@@ -49,7 +48,7 @@ class MySql extends AbstractPlatform
     {
         $this->checkSupportedType($type);
 
-        return (new MySqlValueCodec())->encodeLegacy($value);
+        return (new MySqlValueCodec())->encodeGeometry($type->getSQLType(), $type->getTypeFamily(), $value);
     }
 
     /**
@@ -78,21 +77,19 @@ class MySql extends AbstractPlatform
      * Hydrate the MySQL internal binary value projected by Doctrine.
      *
      * @param AbstractSpatialType $type  the mapped Doctrine type
-     * @param string              $value hexadecimal column value prefixed with 0x
+     * @param resource|string     $value projected value
      *
      * @internal
      */
-    public function decodeGeometry(AbstractSpatialType $type, string $value): SpatialInterface|SpatialTypesValue
+    public function decodeGeometry(AbstractSpatialType $type, $value): SpatialInterface
     {
-        $codec = new MySqlValueCodec();
-        $binary = $codec->decodeHex($value);
-        $geometry = $codec->decodeGeometry($type->getSQLType(), $type->getTypeFamily(), $binary);
+        if (is_string($value) && str_starts_with($value, '0x')) {
+            $codec = new MySqlValueCodec();
 
-        if ($codec->shouldUseLegacyType($geometry)) {
-            return $this->convertBinaryToPhpValue($type, mb_substr($binary, 4, encoding: '8bit'));
+            return $codec->decodeGeometry($type->getSQLType(), $type->getTypeFamily(), $codec->decodeHex($value));
         }
 
-        return $geometry;
+        return parent::decodeGeometry($type, $value);
     }
 
     /**
@@ -102,26 +99,9 @@ class MySql extends AbstractPlatform
      *
      * @throws InvalidValueException when the projection does not represent a non-empty XY point
      */
-    public function decodePoint(string $value): Point|PointImmutable
+    public function decodePoint(string $value): PointImmutable
     {
         return (new MySqlValueCodec())->decodePoint($value);
-    }
-
-    /**
-     * Convert a Spatial Types value to a hexadecimal MySQL parameter.
-     *
-     * @param AbstractSpatialType $type  the mapped Doctrine type
-     * @param SpatialTypesValue   $value the Spatial Types value to encode
-     *
-     * @throws UnsupportedTypeException when the mapped type does not support MySQL
-     *
-     * @internal
-     */
-    public function encodeGeometry(AbstractSpatialType $type, SpatialTypesValue $value): string
-    {
-        $this->checkSupportedType($type);
-
-        return (new MySqlValueCodec())->encodeGeometry($type->getSQLType(), $type->getTypeFamily(), $value);
     }
 
     /**
@@ -168,7 +148,7 @@ class MySql extends AbstractPlatform
     {
         $type = parent::checkType($column, $type);
 
-        if (SpatialInterface::GEOGRAPHY === $type->getSQLType()) {
+        if (SpatialModelEnum::GEOGRAPHY->value === $type->getSQLType()) {
             return 'GEOMETRY';
         }
 

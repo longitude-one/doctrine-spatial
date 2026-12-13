@@ -19,10 +19,10 @@ declare(strict_types=1);
 namespace LongitudeOne\Spatial\Tests\Helper;
 
 use Doctrine\ORM\EntityManagerInterface;
-use LongitudeOne\Spatial\Exception\InvalidValueException;
-use LongitudeOne\Spatial\PHP\Types\Geometry\GeometryInterface;
-use LongitudeOne\Spatial\PHP\Types\Geometry\LineString;
 use LongitudeOne\Spatial\Tests\Fixtures\GeometryEntity;
+use LongitudeOne\SpatialTypes\Interfaces\SpatialInterface;
+use LongitudeOne\SpatialTypes\Types\Dimension2\Geometry\LineStringImmutable as LineString;
+use LongitudeOne\SpatialTypes\Types\Dimension2\Geometry\PointImmutable as Point;
 
 /**
  * GeometryHelperTrait Trait.
@@ -31,19 +31,16 @@ use LongitudeOne\Spatial\Tests\Fixtures\GeometryEntity;
  *
  * @see /docs/Test.rst
  *
- * @method        EntityManagerInterface getEntityManager()
- * @method static never                  fail(string $message = '')
+ * @method EntityManagerInterface getEntityManager()
  */
 trait PersistantGeometryHelperTrait
 {
-    use GeometryHelperTrait;
-
     /**
      * Create a geometric Point entity from an array of points.
      *
-     * @param GeometryInterface $geometry object implementing Geometry interface
+     * @param SpatialInterface $geometry object implementing Geometry interface
      */
-    protected function persistGeometry(GeometryInterface $geometry): GeometryEntity
+    protected function persistGeometry(SpatialInterface $geometry): GeometryEntity
     {
         $entity = new GeometryEntity();
         $entity->setGeometry($geometry);
@@ -60,12 +57,7 @@ trait PersistantGeometryHelperTrait
      */
     protected function persistGeometryA(?int $srid = null): GeometryEntity
     {
-        $point = self::createGeometryPoint('A', 1, 1);
-        if (null !== $srid) {
-            $point->setSrid($srid);
-        }
-
-        return $this->persistGeometry($point);
+        return $this->persistGeometry(new Point(1, 1, $srid ?? 0));
     }
 
     /**
@@ -75,12 +67,7 @@ trait PersistantGeometryHelperTrait
      */
     protected function persistGeometryE(?int $srid = null): GeometryEntity
     {
-        $point = self::createGeometryPoint('E', 5, 5);
-        if (null !== $srid) {
-            $point->setSrid($srid);
-        }
-
-        return $this->persistGeometry($point);
+        return $this->persistGeometry(new Point(5, 5, $srid ?? 0));
     }
 
     /**
@@ -90,12 +77,7 @@ trait PersistantGeometryHelperTrait
      */
     protected function persistGeometryO(?int $srid = null): GeometryEntity
     {
-        $point = self::createGeometryPoint('O', 0, 0);
-        if (null !== $srid) {
-            $point->setSrid($srid);
-        }
-
-        return $this->persistGeometry($point);
+        return $this->persistGeometry(new Point(0, 0, $srid ?? 0));
     }
 
     /**
@@ -103,15 +85,11 @@ trait PersistantGeometryHelperTrait
      */
     protected function persistGeometryStraightLine(): GeometryEntity
     {
-        try {
-            $straightLineString = new LineString([
-                [1, 1],
-                [2, 2],
-                [5, 5],
-            ]);
-        } catch (InvalidValueException $e) {
-            self::fail(sprintf('Unable to create linestring Y (1 1, 2 2, 5 5): %s', $e->getMessage()));
-        }
+        $straightLineString = new LineString([
+            [1, 1],
+            [2, 2],
+            [5, 5],
+        ]);
 
         return $this->persistGeometry($straightLineString);
     }

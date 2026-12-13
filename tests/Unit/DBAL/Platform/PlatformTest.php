@@ -18,7 +18,6 @@ declare(strict_types=1);
 
 namespace LongitudeOne\Spatial\Tests\Unit\DBAL\Platform;
 
-use LongitudeOne\Geo\WKB\Exception\ExceptionInterface as WkbExceptionInterface;
 use LongitudeOne\Spatial\DBAL\Platform\AbstractPlatform;
 use LongitudeOne\Spatial\DBAL\Platform\MariaDB;
 use LongitudeOne\Spatial\DBAL\Platform\MySql;
@@ -33,8 +32,9 @@ use LongitudeOne\Spatial\DBAL\Types\Geometry\PointType as GeometryPointType;
 use LongitudeOne\Spatial\Exception\InvalidValueException;
 use LongitudeOne\Spatial\Exception\MissingArgumentException;
 use LongitudeOne\Spatial\Exception\UnsupportedTypeException;
-use LongitudeOne\Spatial\PHP\Types\Geography\Point as GeographyPoint;
-use LongitudeOne\Spatial\PHP\Types\Geometry\Point as GeometryPoint;
+use LongitudeOne\SpatialDecoder\Exception\InvalidArgumentException as DecoderInvalidArgumentException;
+use LongitudeOne\SpatialTypes\Types\Dimension2\Geography\PointImmutable as GeographyPoint;
+use LongitudeOne\SpatialTypes\Types\Dimension2\Geometry\PointImmutable as GeometryPoint;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -61,7 +61,7 @@ class PlatformTest extends TestCase
         $geometryType = new GeometryPointType();
         $geometry = new GeometryPoint(1, 2);
 
-        static::assertSame('POINT(1 2)', (new PostgreSql())->convertToDatabaseValue($geometryType, $geometry));
+        static::assertSame('POINT (1 2)', (new PostgreSql())->convertToDatabaseValue($geometryType, $geometry));
         static::assertSame('B0;0101000000000000000000f03f0000000000000040', (new SqlServer())->convertToDatabaseValue($geometryType, $geometry));
 
         static::assertSame('000000000101000000000000000000f03f0000000000000040', (new MariaDB())->convertToDatabaseValue($geometryType, $geometry));
@@ -69,8 +69,8 @@ class PlatformTest extends TestCase
 
         $geography = new GeographyPoint(1, 2);
 
-        static::assertSame('SRID=4326;POINT(1 2)', (new PostgreSql())->convertToDatabaseValue(new GeographyType(), $geography));
-        static::assertSame(4326, $geography->getSrid());
+        static::assertSame('SRID=4326;POINT (1 2)', (new PostgreSql())->convertToDatabaseValue(new GeographyType(), $geography));
+        static::assertSame(0, $geography->getSrid());
     }
 
     /**
@@ -195,10 +195,10 @@ class PlatformTest extends TestCase
         $platform = new PostgreSql();
         $geometryType = new GeometryPointType();
 
-        static::assertSame('1 2', (string) $platform->convertStringToPhpValue($geometryType, 'POINT(1 2)'));
+        static::assertEquals(new GeometryPoint(1, 2), $platform->convertStringToPhpValue($geometryType, 'POINT(1 2)'));
         static::assertSame(['point'], $platform->getMappedDatabaseTypes($geometryType));
         static::assertSame(['geography(point)'], $platform->getMappedDatabaseTypes(new GeographyPointType()));
-        static::assertSame('1 2,3 4', (string) $platform->convertStringToPhpValue(new LineStringType(), 'LINESTRING(1 2, 3 4)'));
+        static::assertEquals([[1, 2], [3, 4]], $platform->convertStringToPhpValue(new LineStringType(), 'LINESTRING(1 2, 3 4)')->toArray());
 
         $binaryPoint = pack('CVee', 1, 1, 1.0, 2.0);
         $resource = fopen('php://memory', 'r+b');
@@ -207,7 +207,7 @@ class PlatformTest extends TestCase
         rewind($resource);
 
         try {
-            static::assertSame('1 2', (string) $platform->convertBinaryToPhpValue($geometryType, $resource));
+            static::assertEquals(new GeometryPoint(1, 2), $platform->convertBinaryToPhpValue($geometryType, $resource));
         } finally {
             fclose($resource);
         }
@@ -218,23 +218,11 @@ class PlatformTest extends TestCase
      */
     public function testRejectsInvalidBinaryValue(): void
     {
-        $this->expectException(WkbExceptionInterface::class);
+        $this->expectException(DecoderInvalidArgumentException::class);
 
         $invalidBinaryValue = pack('CV', 1, 21);
 
         (new PostgreSql())->convertBinaryToPhpValue(new GeometryPointType(), $invalidBinaryValue);
-    }
-
-    /**
-     * Test failures for unknown parsed spatial types.
-     */
-    public function testRejectsUnknownParsedSpatialType(): void
-    {
-        $method = new \ReflectionMethod(AbstractPlatform::class, 'newObjectFromValue');
-
-        $this->expectException(InvalidValueException::class);
-
-        $method->invoke(new PostgreSql(), new GeometryPointType(), ['type' => 'Unknown', 'value' => []]);
     }
 
     /**

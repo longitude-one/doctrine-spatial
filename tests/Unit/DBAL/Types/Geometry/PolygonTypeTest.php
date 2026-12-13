@@ -20,10 +20,10 @@ namespace LongitudeOne\Spatial\Tests\Unit\DBAL\Types\Geometry;
 
 use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
+use LongitudeOne\Core\Enum\SpatialModelEnum;
 use LongitudeOne\Spatial\DBAL\Platform\MySql;
 use LongitudeOne\Spatial\DBAL\Platform\PostgreSql;
 use LongitudeOne\Spatial\DBAL\Types\Geometry\PolygonType;
-use LongitudeOne\Spatial\PHP\Types\SpatialInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
@@ -83,6 +83,6 @@ class PolygonTypeTest extends TestCase
      */
     public function testTypeFamily(): void
     {
-        static::assertSame(SpatialInterface::GEOMETRY, $this->type->getTypeFamily());
+        static::assertSame(SpatialModelEnum::GEOMETRY->value, $this->type->getTypeFamily());
     }
 }

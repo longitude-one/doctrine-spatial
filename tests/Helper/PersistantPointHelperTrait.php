@@ -18,10 +18,10 @@ declare(strict_types=1);
 
 namespace LongitudeOne\Spatial\Tests\Helper;
 
-use LongitudeOne\Spatial\PHP\Types\Geography\Point as GeographyPoint;
-use LongitudeOne\Spatial\PHP\Types\Geometry\Point as GeometryPoint;
 use LongitudeOne\Spatial\Tests\Fixtures\GeographyEntity;
 use LongitudeOne\Spatial\Tests\Fixtures\PointEntity as GeometryPointEntity;
+use LongitudeOne\SpatialTypes\Types\Dimension2\Geography\PointImmutable as GeographyPoint;
+use LongitudeOne\SpatialTypes\Types\Dimension2\Geometry\PointImmutable as GeometryPoint;
 
 /**
  * PersistantPointHelperTrait Trait.
@@ -42,37 +42,25 @@ trait PersistantPointHelperTrait
     /**
      * Persist a geometry point (x y).
      *
-     * @param string $name name of the point
      * @param string $x    coordinate x
      * @param string $y    coordinate y
      * @param ?int   $srid SRID
      */
-    protected function createAndPersistGeographicPoint(string $name, string $x, string $y, ?int $srid = null): GeographyEntity
+    protected function createAndPersistGeographicPoint(string $x, string $y, ?int $srid = null): GeographyEntity
     {
-        $point = self::createGeographyPoint($name, $x, $y);
-        if (null !== $srid) {
-            $point->setSrid($srid);
-        }
-
-        return $this->persistGeographicPoint($point);
+        return $this->persistGeographicPoint(new GeographyPoint($x, $y, $srid ?? 0));
     }
 
     /**
      * Persist a geometry point (x y).
      *
-     * @param string $name name of the point
      * @param string $x    coordinate x
      * @param string $y    coordinate y
      * @param ?int   $srid SRID
      */
-    protected function createAndPersistGeometricPoint(string $name, string $x, string $y, ?int $srid = null): GeometryPointEntity
+    protected function createAndPersistGeometricPoint(string $x, string $y, ?int $srid = null): GeometryPointEntity
     {
-        $point = self::createGeometryPoint($name, $x, $y);
-        if (null !== $srid) {
-            $point->setSrid($srid);
-        }
-
-        return $this->persistGeometricPoint($point);
+        return $this->persistGeometricPoint(new GeometryPoint($x, $y, $srid ?? 0));
     }
 
     /**
@@ -80,7 +68,7 @@ trait PersistantPointHelperTrait
      */
     protected function persistDallasGeography(): GeographyEntity
     {
-        return $this->createAndPersistGeographicPoint('Dallas', '-96.803889', '32.782778', 4326);
+        return $this->createAndPersistGeographicPoint('-96.803889', '32.782778', 4326);
     }
 
     /**
@@ -88,7 +76,7 @@ trait PersistantPointHelperTrait
      */
     protected function persistDallasGeometry(): GeometryPointEntity
     {
-        return $this->persistGeometricPoint(self::createGeometryPoint('Dallas', '-96.803889', '32.782778'));
+        return $this->persistGeometricPoint(new GeometryPoint('-96.803889', '32.782778'));
     }
 
     /**
@@ -100,7 +88,7 @@ trait PersistantPointHelperTrait
     {
         $srid = $setSrid ? 4326 : null;
 
-        return $this->createAndPersistGeographicPoint('Los Angeles', '-118.2430', '34.0522', $srid);
+        return $this->createAndPersistGeographicPoint('-118.2430', '34.0522', $srid);
     }
 
     /**
@@ -112,7 +100,7 @@ trait PersistantPointHelperTrait
     {
         $srid = $setSrid ? 2154 : null;
 
-        return $this->createAndPersistGeometricPoint('Paris', '6519', '68624', $srid);
+        return $this->createAndPersistGeometricPoint('6519', '68624', $srid);
     }
 
     /**
@@ -137,7 +125,7 @@ trait PersistantPointHelperTrait
     protected function persistNewYorkGeography(): GeographyEntity
     {
         $point = self::createNewYorkGeography();
-        $point->setSrid(4326);
+        $point = $point->withSrid(4326);
 
         return $this->persistGeographicPoint($point);
     }
@@ -157,7 +145,7 @@ trait PersistantPointHelperTrait
      */
     protected function persistPointA(?int $srid = null): GeometryPointEntity
     {
-        return $this->createAndPersistGeometricPoint('A', '1', '2', $srid);
+        return $this->createAndPersistGeometricPoint('1', '2', $srid);
     }
 
     /**
@@ -165,7 +153,7 @@ trait PersistantPointHelperTrait
      */
     protected function persistPointB(): GeometryPointEntity
     {
-        return $this->createAndPersistGeometricPoint('B', '-2', '3');
+        return $this->createAndPersistGeometricPoint('-2', '3');
     }
 
     /**
@@ -173,7 +161,7 @@ trait PersistantPointHelperTrait
      */
     protected function persistPointE(): GeometryPointEntity
     {
-        return $this->createAndPersistGeometricPoint('E', '5', '5');
+        return $this->createAndPersistGeometricPoint('5', '5');
     }
 
     /**
@@ -185,7 +173,7 @@ trait PersistantPointHelperTrait
     {
         $srid = $setSrid ? 0 : null;
 
-        return $this->createAndPersistGeometricPoint('O', '0', '0', $srid);
+        return $this->createAndPersistGeometricPoint('0', '0', $srid);
     }
 
     /**
@@ -197,6 +185,6 @@ trait PersistantPointHelperTrait
     {
         $srid = $setSrid ? 2154 : null;
 
-        return $this->createAndPersistGeometricPoint('Tours', '525375.21', '6701871.83', $srid);
+        return $this->createAndPersistGeometricPoint('525375.21', '6701871.83', $srid);
     }
 }

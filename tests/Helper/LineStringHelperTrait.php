@@ -18,9 +18,8 @@ declare(strict_types=1);
 
 namespace LongitudeOne\Spatial\Tests\Helper;
 
-use LongitudeOne\Spatial\Exception\InvalidValueException;
-use LongitudeOne\Spatial\PHP\Types\Geometry\LineString;
-use LongitudeOne\Spatial\PHP\Types\Geometry\Point;
+use LongitudeOne\SpatialTypes\Types\Dimension2\Geometry\LineStringImmutable as LineString;
+use LongitudeOne\SpatialTypes\Types\Dimension2\Geometry\PointImmutable as Point;
 
 /**
  * LineStringHelperTrait Trait.
@@ -28,8 +27,6 @@ use LongitudeOne\Spatial\PHP\Types\Geometry\Point;
  * This helper provides some methods to generate linestring entities.
  *
  * @see /docs/Test.rst
- *
- * @method static never fail(string $message = '')
  */
 trait LineStringHelperTrait
 {
@@ -39,15 +36,11 @@ trait LineStringHelperTrait
      */
     protected function createAngularLineString(): LineString
     {
-        try {
-            return new LineString([
-                new Point(3, 3),
-                new Point(4, 15),
-                new Point(5, 22),
-            ]);
-        } catch (InvalidValueException $e) {
-            self::fail(sprintf('Unable to create angular linestring: %s', $e->getMessage()));
-        }
+        return new LineString([
+            new Point(3, 3),
+            new Point(4, 15),
+            new Point(5, 22),
+        ]);
     }
 
     /**
@@ -56,14 +49,10 @@ trait LineStringHelperTrait
      */
     protected function createLineStringA(): LineString
     {
-        try {
-            return new LineString([
-                new Point(0, 0),
-                new Point(10, 10),
-            ]);
-        } catch (InvalidValueException $e) {
-            self::fail(sprintf('Unable to create linestring A (0 0, 10 10): %s', $e->getMessage()));
-        }
+        return new LineString([
+            new Point(0, 0),
+            new Point(10, 10),
+        ]);
     }
 
     /**
@@ -73,14 +62,10 @@ trait LineStringHelperTrait
      */
     protected function createLineStringB(): LineString
     {
-        try {
-            return new LineString([
-                new Point(0, 10),
-                new Point(15, 0),
-            ]);
-        } catch (InvalidValueException $e) {
-            self::fail(sprintf('Unable to create linestring B (0 10, 15 0): %s', $e->getMessage()));
-        }
+        return new LineString([
+            new Point(0, 10),
+            new Point(15, 0),
+        ]);
     }
 
     /**
@@ -91,14 +76,10 @@ trait LineStringHelperTrait
      */
     protected function createLineStringC(): LineString
     {
-        try {
-            return new LineString([
-                new Point(2, 0),
-                new Point(12, 10),
-            ]);
-        } catch (InvalidValueException $e) {
-            self::fail(sprintf('Unable to create linestring C (2 0, 12 10): %s', $e->getMessage()));
-        }
+        return new LineString([
+            new Point(2, 0),
+            new Point(12, 10),
+        ]);
     }
 
     /**
@@ -107,14 +88,10 @@ trait LineStringHelperTrait
      */
     protected function createLineStringX(): LineString
     {
-        try {
-            return new LineString([
-                new Point(8, 15),
-                new Point(4, 8),
-            ]);
-        } catch (InvalidValueException $e) {
-            self::fail(sprintf('Unable to create linestring X (8 15, 4 8): %s', $e->getMessage()));
-        }
+        return new LineString([
+            new Point(8, 15),
+            new Point(4, 8),
+        ]);
     }
 
     /**
@@ -123,14 +100,10 @@ trait LineStringHelperTrait
      */
     protected function createLineStringY(): LineString
     {
-        try {
-            return new LineString([
-                new Point(12, 14),
-                new Point(3, 4),
-            ]);
-        } catch (InvalidValueException $e) {
-            self::fail(sprintf('Unable to create linestring Y (12 14, 3 4): %s', $e->getMessage()));
-        }
+        return new LineString([
+            new Point(12, 14),
+            new Point(3, 4),
+        ]);
     }
 
     /**
@@ -139,17 +112,13 @@ trait LineStringHelperTrait
      */
     protected function createLineStringZ(): LineString
     {
-        try {
-            return new LineString([
-                new Point(2, 5),
-                new Point(3, 6),
-                new Point(12, 8),
-                new Point(10, 10),
-                new Point(13, 11),
-            ]);
-        } catch (InvalidValueException $e) {
-            self::fail(sprintf('Unable to create linestring Z: %s', $e->getMessage()));
-        }
+        return new LineString([
+            new Point(2, 5),
+            new Point(3, 6),
+            new Point(12, 8),
+            new Point(10, 10),
+            new Point(13, 11),
+        ]);
     }
 
     /**
@@ -158,17 +127,13 @@ trait LineStringHelperTrait
      */
     protected function createNodeLineString(): LineString
     {
-        try {
-            return new LineString([
-                new Point(0, 0),
-                new Point(1, 0),
-                new Point(0, 1),
-                new Point(1, 1),
-                new Point(0, 0),
-            ]);
-        } catch (InvalidValueException $e) {
-            self::fail(sprintf('Unable to create butterfly node linestring: %s', $e->getMessage()));
-        }
+        return new LineString([
+            new Point(0, 0),
+            new Point(1, 0),
+            new Point(0, 1),
+            new Point(1, 1),
+            new Point(0, 0),
+        ]);
     }
 
     /**
@@ -177,17 +142,13 @@ trait LineStringHelperTrait
      */
     protected function createRingLineString(): LineString
     {
-        try {
-            return new LineString([
-                new Point(0, 0),
-                new Point(1, 0),
-                new Point(1, 1),
-                new Point(0, 1),
-                new Point(0, 0),
-            ]);
-        } catch (InvalidValueException $e) {
-            self::fail(sprintf('Unable to create a ring linestring: %s', $e->getMessage()));
-        }
+        return new LineString([
+            new Point(0, 0),
+            new Point(1, 0),
+            new Point(1, 1),
+            new Point(0, 1),
+            new Point(0, 0),
+        ]);
     }
 
     /**
@@ -196,15 +157,11 @@ trait LineStringHelperTrait
      */
     protected function createStraightLineString(): LineString
     {
-        try {
-            return new LineString([
-                new Point(0, 0),
-                new Point(2, 2),
-                new Point(5, 5),
-            ]);
-        } catch (InvalidValueException $e) {
-            self::fail(sprintf('Unable to create straight linestring: %s', $e->getMessage()));
-        }
+        return new LineString([
+            new Point(0, 0),
+            new Point(2, 2),
+            new Point(5, 5),
+        ]);
     }
 
     /**
@@ -212,10 +169,6 @@ trait LineStringHelperTrait
      */
     private function createEmptyLineString(): LineString
     {
-        try {
-            return new LineString([]);
-        } catch (InvalidValueException $e) {
-            self::fail(sprintf('Unable to create empty linestring: %s', $e->getMessage()));
-        }
+        return new LineString([]);
     }
 }

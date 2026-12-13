@@ -22,15 +22,14 @@ use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\DBAL\Types\Type;
 use LongitudeOne\Core\Enum\SpatialModelEnum;
 use LongitudeOne\Spatial\DBAL\Types\AbstractSpatialType;
-use LongitudeOne\Spatial\PHP\Types\Geometry\MultiPoint;
-use LongitudeOne\Spatial\PHP\Types\Geometry\Point;
-use LongitudeOne\Spatial\PHP\Types\SpatialInterface as LegacySpatialInterface;
 use LongitudeOne\Spatial\Tests\Fixtures\SpatialTypesGeometryEntity;
 use LongitudeOne\Spatial\Tests\OrmTestCase;
 use LongitudeOne\SpatialDecoder\Strategy\EwktDecoderStrategy;
 use LongitudeOne\SpatialTypes\Interfaces\SpatialInterface;
 use LongitudeOne\SpatialTypes\Types\Dimension2\Geometry\GeometryCollectionImmutable;
+use LongitudeOne\SpatialTypes\Types\Dimension2\Geometry\MultiPointImmutable as MultiPoint;
 use LongitudeOne\SpatialTypes\Types\Dimension2\Geometry\PointImmutable;
+use LongitudeOne\SpatialTypes\Types\Dimension2\Geometry\PointImmutable as Point;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 
@@ -124,7 +123,7 @@ class MySqlSpatialRoundTripTest extends OrmTestCase
 
         static::assertSame(0, $storedSrid);
         static::assertInstanceOf(Point::class, $result);
-        static::assertNull($result->getSrid());
+        static::assertSame(0, $result->getSrid());
         static::assertEquals([2, 48], $result->toArray());
     }
 
@@ -153,16 +152,16 @@ class MySqlSpatialRoundTripTest extends OrmTestCase
     }
 
     /**
-     * Preserve the legacy MultiPoint class when an existing application writes through DBAL.
+     * Hydrate SRID 0 as a Spatial Types MultiPoint.
      */
-    public function testLegacyMultiPointRoundTrip(): void
+    public function testMultiPointWithZeroSridRoundTrip(): void
     {
         $coordinates = [[2.25, 48.5], [3.75, 49.125]];
         [$storedSrid, $result] = $this->roundTrip('multipoint', new MultiPoint($coordinates));
 
         static::assertSame(0, $storedSrid);
         static::assertInstanceOf(MultiPoint::class, $result);
-        static::assertNull($result->getSrid());
+        static::assertSame(0, $result->getSrid());
         static::assertEquals($coordinates, $result->toArray());
     }
 
@@ -226,12 +225,12 @@ class MySqlSpatialRoundTripTest extends OrmTestCase
     /**
      * Exercise DBAL parameter binding and PHP conversion around a physical MySQL row.
      *
-     * @param string                                  $typeName the registered DBAL type
-     * @param LegacySpatialInterface|SpatialInterface $geometry the spatial value to store
+     * @param string           $typeName the registered DBAL type
+     * @param SpatialInterface $geometry the spatial value to store
      *
-     * @return array{int, null|LegacySpatialInterface|SpatialInterface}
+     * @return array{int, null|SpatialInterface}
      */
-    private function roundTrip(string $typeName, LegacySpatialInterface|SpatialInterface $geometry): array
+    private function roundTrip(string $typeName, SpatialInterface $geometry): array
     {
         $connection = $this->getEntityManager()->getConnection();
         $platform = $this->getPlatform();

@@ -18,12 +18,13 @@ declare(strict_types=1);
 
 namespace LongitudeOne\Spatial\DBAL\Platform;
 
+use LongitudeOne\Core\Enum\SpatialModelEnum;
 use LongitudeOne\Spatial\DBAL\Platform\Internal\SqlServerValueCodec;
 use LongitudeOne\Spatial\DBAL\Types\AbstractSpatialType;
 use LongitudeOne\Spatial\Exception\InvalidValueException;
 use LongitudeOne\Spatial\Exception\MissingArgumentException;
 use LongitudeOne\Spatial\Exception\UnsupportedTypeException;
-use LongitudeOne\Spatial\PHP\Types\SpatialInterface;
+use LongitudeOne\SpatialTypes\Interfaces\SpatialInterface;
 
 /**
  * SqlServer spatial platform.
@@ -51,7 +52,7 @@ class SqlServer extends AbstractPlatform
             throw new UnsupportedTypeException(sprintf('Platform %s is not currently supported.', $this::class));
         }
 
-        return (new SqlServerValueCodec())->encodeLegacy($type, $value);
+        return (new SqlServerValueCodec())->encodeGeometry($type, $value);
     }
 
     /**
@@ -62,7 +63,7 @@ class SqlServer extends AbstractPlatform
      */
     public function convertToDatabaseValueSql(AbstractSpatialType $type, $sqlExpr): string
     {
-        $family = SpatialInterface::GEOGRAPHY === $type->getTypeFamily() ? 'geography' : 'geometry';
+        $family = SpatialModelEnum::GEOGRAPHY->value === $type->getTypeFamily() ? 'geography' : 'geometry';
 
         // A constructor can return an invalid shape or a valid V2 shape. Reject both in the
         // statement itself. A scalar expression cannot THROW, so force a conversion error
@@ -94,6 +95,17 @@ class SqlServer extends AbstractPlatform
     public function convertToPhpValueSql(AbstractSpatialType $type, $sqlExpr): string
     {
         return sprintf('CAST(%s AS varbinary(max))', $sqlExpr);
+    }
+
+    /**
+     * Decode the raw SQL Server native projection.
+     *
+     * @param AbstractSpatialType $type  mapped type
+     * @param resource|string     $value native projection returned by the driver
+     */
+    public function decodeGeometry(AbstractSpatialType $type, $value): SpatialInterface
+    {
+        return (new SqlServerValueCodec())->decodeGeometry($type, $value);
     }
 
     /**
@@ -152,7 +164,7 @@ class SqlServer extends AbstractPlatform
     {
         $type = parent::checkType($column, $type);
 
-        if (SpatialInterface::GEOGRAPHY === $type->getTypeFamily()) {
+        if (SpatialModelEnum::GEOGRAPHY->value === $type->getTypeFamily()) {
             return 'GEOGRAPHY';
         }
 

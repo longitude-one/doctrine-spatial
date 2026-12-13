@@ -25,7 +25,6 @@ use LongitudeOne\Spatial\DBAL\Types\AbstractSpatialType;
 use LongitudeOne\Spatial\DBAL\Types\Geometry\PointType;
 use LongitudeOne\Spatial\DBAL\Types\GeometryType;
 use LongitudeOne\Spatial\Exception\InvalidValueException;
-use LongitudeOne\Spatial\PHP\Types\Geometry\Point as LegacyPoint;
 use LongitudeOne\SpatialEncoder\Exception\UnsupportedDimensionException;
 use LongitudeOne\SpatialEncoder\Exception\UnsupportedSpatialTypeException;
 use LongitudeOne\SpatialTypes\Interfaces\SpatialInterface;
@@ -42,7 +41,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The MariaDB XY profile and its compatibility with legacy DBAL values.
+ * The MariaDB XY profile and its standard DBAL projections.
  *
  * @internal
  */
@@ -75,42 +74,6 @@ class MariaDbSpatialProfileTest extends TestCase
     }
 
     /**
-     * Continue accepting standard WKT and WKB projections from existing queries.
-     *
-     * @param string $projection the legacy query result
-     */
-    #[DataProvider('legacyProjectionProvider')]
-    public function testLegacyProjectionHydratesLegacyPoint(string $projection): void
-    {
-        $result = (new PointType())->convertToPHPValue($projection, new MariaDBPlatform());
-
-        static::assertEquals(new LegacyPoint(2, 48), $result);
-    }
-
-    /**
-     * @return iterable<string, array{string}>
-     */
-    public static function legacyProjectionProvider(): iterable
-    {
-        yield 'WKT' => ['POINT(2 48)'];
-
-        yield 'WKB' => [pack('CVee', 1, 1, 2.0, 48.0)];
-    }
-
-    /**
-     * Legacy point writes still store a zero SRID and hydrate as a Spatial Types point.
-     */
-    public function testLegacyWriteRoundTripKeepsSridZero(): void
-    {
-        $type = new PointType();
-        $platform = new MariaDBPlatform();
-        $hex = $type->convertToDatabaseValue(new LegacyPoint(2, 48, 4326), $platform);
-
-        static::assertSame('00000000010100000000000000000000400000000000004840', $hex);
-        static::assertEquals(new PointImmutable(2, 48, 0), $type->convertToPHPValue('0x'.$hex, $platform));
-    }
-
-    /**
      * Reject a Spatial Types value whose type differs from the dedicated mapping.
      */
     public function testPointMappingRejectsLineString(): void
@@ -122,6 +85,29 @@ class MariaDbSpatialProfileTest extends TestCase
             new LineStringImmutable([[2, 48], [3, 49]], 4326),
             new MariaDBPlatform(),
         );
+    }
+
+    /**
+     * Continue accepting standard WKT and WKB projections from existing queries.
+     *
+     * @param string $projection the query result
+     */
+    #[DataProvider('standardProjectionProvider')]
+    public function testStandardProjectionHydratesPoint(string $projection): void
+    {
+        $result = (new PointType())->convertToPHPValue($projection, new MariaDBPlatform());
+
+        static::assertEquals(new PointImmutable(2, 48), $result);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function standardProjectionProvider(): iterable
+    {
+        yield 'WKT' => ['POINT(2 48)'];
+
+        yield 'WKB' => [pack('CVee', 1, 1, 2.0, 48.0)];
     }
 
     /**
@@ -157,5 +143,18 @@ class MariaDbSpatialProfileTest extends TestCase
         yield 'empty Point' => [new PointImmutable(srid: 4326), InvalidValueException::class];
 
         yield 'empty LineString' => [new LineStringImmutable([], 4326), InvalidValueException::class];
+    }
+
+    /**
+     * A default SRID stores and hydrates as zero.
+     */
+    public function testWriteRoundTripKeepsSridZero(): void
+    {
+        $type = new PointType();
+        $platform = new MariaDBPlatform();
+        $hex = $type->convertToDatabaseValue(new PointImmutable(2, 48), $platform);
+
+        static::assertSame('00000000010100000000000000000000400000000000004840', $hex);
+        static::assertEquals(new PointImmutable(2, 48, 0), $type->convertToPHPValue('0x'.$hex, $platform));
     }
 }

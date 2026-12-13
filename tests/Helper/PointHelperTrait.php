@@ -18,9 +18,8 @@ declare(strict_types=1);
 
 namespace LongitudeOne\Spatial\Tests\Helper;
 
-use LongitudeOne\Spatial\Exception\InvalidValueException;
-use LongitudeOne\Spatial\PHP\Types\Geography\Point as GeographyPoint;
-use LongitudeOne\Spatial\PHP\Types\Geometry\Point as GeometryPoint;
+use LongitudeOne\SpatialTypes\Types\Dimension2\Geography\PointImmutable as GeographyPoint;
+use LongitudeOne\SpatialTypes\Types\Dimension2\Geometry\PointImmutable as GeometryPoint;
 
 /**
  * PointHelperTrait Trait.
@@ -53,7 +52,7 @@ trait PointHelperTrait
      */
     protected static function createLosAngelesGeography(): GeographyPoint
     {
-        return self::createGeographyPoint('Los Angeles', '-118.2430', '34.0522');
+        return new GeographyPoint('-118.2430', '34.0522');
     }
 
     /**
@@ -61,7 +60,7 @@ trait PointHelperTrait
      */
     protected static function createLosAngelesGeometry(): GeometryPoint
     {
-        return self::createGeometryPoint('Los Angeles', '-118.2430', '34.0522');
+        return new GeometryPoint('-118.2430', '34.0522');
     }
 
     /**
@@ -69,7 +68,7 @@ trait PointHelperTrait
      */
     protected static function createPointA(): GeometryPoint
     {
-        return self::createGeometryPoint('a', '1', '1');
+        return new GeometryPoint('1', '1');
     }
 
     /**
@@ -77,7 +76,7 @@ trait PointHelperTrait
      */
     protected static function createPointB(): GeometryPoint
     {
-        return self::createGeometryPoint('B', '2', '2');
+        return new GeometryPoint('2', '2');
     }
 
     /**
@@ -85,7 +84,7 @@ trait PointHelperTrait
      */
     protected static function createPointC(): GeometryPoint
     {
-        return self::createGeometryPoint('C', '3', '3');
+        return new GeometryPoint('3', '3');
     }
 
     /**
@@ -93,7 +92,7 @@ trait PointHelperTrait
      */
     protected static function createPointD(): GeometryPoint
     {
-        return self::createGeometryPoint('D', '4', '4');
+        return new GeometryPoint('4', '4');
     }
 
     /**
@@ -101,7 +100,7 @@ trait PointHelperTrait
      */
     protected static function createPointE(): GeometryPoint
     {
-        return self::createGeometryPoint('E', '5', '5');
+        return new GeometryPoint('5', '5');
     }
 
     /**
@@ -109,7 +108,7 @@ trait PointHelperTrait
      */
     protected static function createPointOrigin(): GeometryPoint
     {
-        return self::createGeometryPoint('O', '0', '0');
+        return new GeometryPoint('0', '0');
     }
 
     /**
@@ -119,43 +118,7 @@ trait PointHelperTrait
      */
     protected static function createPointWithSrid(int $srid): GeometryPoint
     {
-        try {
-            return new GeometryPoint('5', '5', $srid);
-        } catch (InvalidValueException $e) {
-            static::fail(sprintf('Unable to create point E (5 5) with srid %d: %s', $srid, $e->getMessage()));
-        }
-    }
-
-    /**
-     * Create a geography point.
-     *
-     * @param string $name name is only used when an exception is thrown
-     * @param string $x    X coordinate
-     * @param string $y    Y coordinate
-     */
-    private static function createGeographyPoint(string $name, string $x, string $y): GeographyPoint
-    {
-        try {
-            return new GeographyPoint($x, $y);
-        } catch (InvalidValueException $e) {
-            static::fail(sprintf('Unable to create point %s(%d %d): %s', $name, $x, $y, $e->getMessage()));
-        }
-    }
-
-    /**
-     * Create a geometry point.
-     *
-     * @param string $name name is only used when an exception is thrown
-     * @param string $x    X coordinate
-     * @param string $y    Y coordinate
-     */
-    private static function createGeometryPoint(string $name, string $x, string $y): GeometryPoint
-    {
-        try {
-            return new GeometryPoint($x, $y);
-        } catch (InvalidValueException $e) {
-            static::fail(sprintf('Unable to create point %s(%d %d): %s', $name, $x, $y, $e->getMessage()));
-        }
+        return new GeometryPoint('5', '5', $srid);
     }
 
     /**
@@ -163,7 +126,7 @@ trait PointHelperTrait
      */
     private static function createNewYorkGeography(): GeographyPoint
     {
-        return self::createGeographyPoint('New-York', '-73.938611', '40.664167');
+        return new GeographyPoint('-73.938611', '40.664167');
     }
 
     /**
@@ -171,6 +134,6 @@ trait PointHelperTrait
      */
     private static function createNewYorkGeometry(): GeometryPoint
     {
-        return self::createGeometryPoint('New-York', '-73.938611', '40.664167');
+        return new GeometryPoint('-73.938611', '40.664167');
     }
 }

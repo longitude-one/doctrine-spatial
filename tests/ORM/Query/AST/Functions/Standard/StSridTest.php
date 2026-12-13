@@ -103,11 +103,6 @@ class StSridTest extends PersistOrmTestCase
         static::assertIsArray($result);
         static::assertCount(1, $result);
         static::assertIsArray($result[0]);
-        if ($this->getPlatform() instanceof MySQLPlatform || $this->getPlatform() instanceof MariaDBPlatform) {
-            // TODO MySQL and MariaDB are returning 0 insteadof 4326
-            static::markTestSkipped('SRID not implemented in Abstraction of MySQL');
-        }
-
         static::assertEquals(4326, $result[0][1]);
     }
 
@@ -117,7 +112,7 @@ class StSridTest extends PersistOrmTestCase
     #[Group('geometry')]
     public function testFunctionWithGeometry(): void
     {
-        $this->createAndPersistGeometricPoint('A', '1', '1', 2154);
+        $this->createAndPersistGeometricPoint('1', '1', 2154);
 
         $query = $this->getEntityManager()->createQuery(
             'SELECT ST_Srid(g.point) FROM LongitudeOne\Spatial\Tests\Fixtures\PointEntity g'
@@ -127,11 +122,6 @@ class StSridTest extends PersistOrmTestCase
         static::assertIsArray($result);
         static::assertIsArray($result[0]);
         static::assertCount(1, $result[0]);
-        if ($this->getPlatform() instanceof MySQLPlatform || $this->getPlatform() instanceof MariaDBPlatform) {
-            // MySQL and MariaDB are returning 0 insteadof 2154
-            static::markTestSkipped('SRID autosave not implemented in Abstraction of MySQL');
-        }
-
         if ($this->getPlatform() instanceof SQLServerPlatform) {
             static::assertContains($result[0][1], [2154, '2154']);
 
@@ -159,7 +149,7 @@ class StSridTest extends PersistOrmTestCase
             static::markTestSkipped('SQL Server does not support two parameters for ST_SRID function.');
         }
 
-        $this->createAndPersistGeometricPoint('A', '1', '1', 2154);
+        $this->createAndPersistGeometricPoint('1', '1', 2154);
 
         if (static::platformIsMySql57($this->getPlatform())) {
             static::expectException(DriverException::class);
