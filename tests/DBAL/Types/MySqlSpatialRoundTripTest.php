@@ -22,6 +22,7 @@ use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\DBAL\Types\Type;
 use LongitudeOne\Core\Enum\SpatialModelEnum;
 use LongitudeOne\Spatial\DBAL\Types\AbstractSpatialType;
+use LongitudeOne\Spatial\DBAL\Types\Geometry\PointType;
 use LongitudeOne\Spatial\Tests\Fixtures\SpatialTypesGeometryEntity;
 use LongitudeOne\Spatial\Tests\OrmTestCase;
 use LongitudeOne\SpatialDecoder\Strategy\EwktDecoderStrategy;
@@ -55,6 +56,27 @@ class MySqlSpatialRoundTripTest extends OrmTestCase
         }
 
         parent::setUp();
+    }
+
+    /**
+     * Hydrate standard WKT and WKB projections produced by MySQL.
+     */
+    public function testDbalPointProjections(): void
+    {
+        $connection = $this->getEntityManager()->getConnection();
+        $projections = $connection->fetchNumeric('SELECT ST_AsText(POINT(2.25, 48.5)), ST_AsBinary(POINT(2.25, 48.5))');
+        static::assertIsArray($projections);
+        static::assertCount(2, $projections);
+
+        $type = new PointType();
+        $platform = $this->getPlatform();
+        foreach ($projections as $projection) {
+            static::assertIsString($projection);
+            $point = $type->convertToPHPValue($projection, $platform);
+            static::assertInstanceOf(PointImmutable::class, $point);
+            static::assertEquals([2.25, 48.5], $point->toArray());
+            static::assertSame(0, $point->getSrid());
+        }
     }
 
     /**
@@ -140,7 +162,7 @@ class MySqlSpatialRoundTripTest extends OrmTestCase
     }
 
     /**
-     * Keep the modern Geography MultiPoint class when there is no legacy equivalent.
+     * Preserve the Geography family and SRID 0 when hydrating a MultiPoint.
      */
     public function testGeographyMultiPointWithDefaultSridRoundTrip(): void
     {

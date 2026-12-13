@@ -28,6 +28,7 @@ use LongitudeOne\Spatial\Exception\InvalidValueException;
 use LongitudeOne\Spatial\Exception\UnsupportedPlatformException;
 use LongitudeOne\SpatialEncoder\Exception\UnsupportedDimensionException;
 use LongitudeOne\SpatialEncoder\Strategy\MySQLBinaryStrategy;
+use LongitudeOne\SpatialTypes\Types\Dimension2\Geography\PointImmutable as GeographyPoint;
 use LongitudeOne\SpatialTypes\Types\Dimension2\Geometry\LineStringImmutable;
 use LongitudeOne\SpatialTypes\Types\Dimension2\Geometry\PointImmutable;
 use LongitudeOne\SpatialTypes\Types\Dimension2\Geometry\PointImmutable as Point;
@@ -67,6 +68,17 @@ class PointTypeTest extends TestCase
     {
         unset($this->type);
         parent::tearDown();
+    }
+
+    /**
+     * The MySQL point encoder accepts Geometry points.
+     */
+    public function testMySqlPointHelperRejectsGeographyPoint(): void
+    {
+        $this->expectException(InvalidValueException::class);
+        $this->expectExceptionMessageIsOrContains('Expected a Spatial Types Geometry Point.');
+
+        (new MySql())->encodePoint(new GeographyPoint(2.25, 48.5, 4326));
     }
 
     /**
