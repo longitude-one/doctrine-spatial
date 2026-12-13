@@ -19,7 +19,6 @@ declare(strict_types=1);
 namespace LongitudeOne\Spatial\Tests\ORM\Query\AST\Functions\Common;
 
 use Doctrine\DBAL\Platforms\MariaDBPlatform;
-use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use LongitudeOne\Spatial\ORM\Query\AST\Functions\Common\ScSrid;
 use LongitudeOne\Spatial\Tests\Helper\PersistantLineStringHelperTrait;
@@ -82,16 +81,6 @@ class ScSridTest extends PersistOrmTestCase
         static::assertIsArray($result);
         static::assertCount(1, $result);
         static::assertIsArray($result[0]);
-        if ($this->getPlatform() instanceof MariaDBPlatform) {
-            // MySQL is returning 0 insteadof 4326
-            static::markTestSkipped('SRID not yet implemented in Abstraction of MariaDB');
-        }
-
-        if ($this->getPlatform() instanceof MySQLPlatform) {
-            // MySQL is returning 0 insteadof 4326
-            static::markTestSkipped('SRID not yet implemented in Abstraction of MySQL');
-        }
-
         static::assertSame(4326, $result[0][1]);
     }
 
@@ -101,12 +90,7 @@ class ScSridTest extends PersistOrmTestCase
     #[Group('geometry')]
     public function testFunctionWithGeometry(): void
     {
-        $actual = $expected = 2154;
-        if ($this->getPlatform() instanceof MariaDBPlatform) {
-            $expected = 0;
-        }
-
-        $this->createAndPersistGeometricPoint('A', '1', '1', $actual);
+        $this->createAndPersistGeometricPoint('1', '1', 2154);
 
         $query = $this->getEntityManager()->createQuery(
             'SELECT Common_SRID(g.point) FROM LongitudeOne\Spatial\Tests\Fixtures\PointEntity g'
@@ -116,6 +100,6 @@ class ScSridTest extends PersistOrmTestCase
         static::assertIsArray($result);
         static::assertIsArray($result[0]);
         static::assertCount(1, $result[0]);
-        static::assertSame($expected, $result[0][1]);
+        static::assertSame(2154, $result[0][1]);
     }
 }

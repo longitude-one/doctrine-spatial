@@ -32,9 +32,6 @@ use LongitudeOne\Spatial\DBAL\Types\Geometry\LineStringType;
 use LongitudeOne\Spatial\DBAL\Types\Geometry\PointType;
 use LongitudeOne\Spatial\DBAL\Types\GeometryType;
 use LongitudeOne\Spatial\Exception\InvalidValueException;
-use LongitudeOne\Spatial\PHP\Types\Geography\Point as LegacyGeographyPoint;
-use LongitudeOne\Spatial\PHP\Types\Geometry;
-use LongitudeOne\Spatial\PHP\Types\SpatialInterface as LegacyValue;
 use LongitudeOne\SpatialDecoder\Exception\InvalidArgumentException;
 use LongitudeOne\SpatialDecoder\Strategy\EwktDecoderStrategy;
 use LongitudeOne\SpatialTypes\Builder\SpatialBuilder;
@@ -196,49 +193,6 @@ class SqlServerSpatialProfileTest extends TestCase
     }
 
     /**
-     * A legacy Geography value also needs an explicit supported SRID.
-     */
-    public function testLegacyGeography(): void
-    {
-        $type = new GeographyType();
-        $platform = new SQLServerPlatform();
-        static::assertSame('B4269;010100000000000000000000400000000000004840', $type->convertToDatabaseValue(new LegacyGeographyPoint(2, 48, 4269), $platform));
-        $this->expectException(InvalidValueException::class);
-        $type->convertToDatabaseValue(new LegacyGeographyPoint(2, 48), $platform);
-    }
-
-    /**
-     * @param LegacyValue $value legacy XY object
-     */
-    #[DataProvider('legacyShapes')]
-    public function testLegacyWrites(LegacyValue $value): void
-    {
-        $parameter = (new GeometryType())->convertToDatabaseValue($value, new SQLServerPlatform());
-        static::assertNotNull($parameter);
-        static::assertStringStartsWith('B2154;', $parameter);
-    }
-
-    /**
-     * @return iterable<string, array{LegacyValue}>
-     */
-    public static function legacyShapes(): iterable
-    {
-        $ring = [[0, 0], [1, 0], [0, 1], [0, 0]];
-
-        yield 'Point' => [new Geometry\Point(1, 2, 2154)];
-
-        yield 'LineString' => [new Geometry\LineString($ring, 2154)];
-
-        yield 'Polygon' => [new Geometry\Polygon([$ring], 2154)];
-
-        yield 'MultiPoint' => [new Geometry\MultiPoint($ring, 2154)];
-
-        yield 'MultiLineString' => [new Geometry\MultiLineString([$ring], 2154)];
-
-        yield 'MultiPolygon' => [new Geometry\MultiPolygon([[$ring]], 2154)];
-    }
-
-    /**
      * The little-endian SRID 30768 starts with the ASCII bytes "0x".
      */
     public function testNativeDriverValues(): void
@@ -295,15 +249,34 @@ class SqlServerSpatialProfileTest extends TestCase
     }
 
     /**
-     * A custom legacy shape must not fall through to a text or NULL parameter.
+     * @param SpatialInterface $value XY Geometry value
      */
-    public function testUnsupportedLegacyType(): void
+    #[DataProvider('geometryShapes')]
+    public function testWritesXyGeometry(SpatialInterface $value): void
     {
-        $shape = static::createStub(LegacyValue::class);
-        $shape->method('getType')->willReturn('CircularString');
-        $this->expectException(InvalidValueException::class);
-        $this->expectExceptionMessageIsOrContains('Unsupported legacy SQL Server spatial type');
+        $parameter = (new GeometryType())->convertToDatabaseValue($value, new SQLServerPlatform());
+        static::assertNotNull($parameter);
+        static::assertStringStartsWith('B2154;', $parameter);
+    }
 
-        (new GeometryType())->convertToDatabaseValue($shape, new SQLServerPlatform());
+    /**
+     * @return iterable<string, array{SpatialInterface}>
+     */
+    public static function geometryShapes(): iterable
+    {
+        $builder = SpatialBuilder::create()->srid(2154);
+        $ring = [[0, 0], [1, 0], [0, 1], [0, 0]];
+
+        yield 'Point' => [$builder->point(1, 2)];
+
+        yield 'LineString' => [$builder->createLineString($ring)];
+
+        yield 'Polygon' => [$builder->createPolygon([$ring])];
+
+        yield 'MultiPoint' => [$builder->createMultiPoint($ring)];
+
+        yield 'MultiLineString' => [$builder->createMultiLineString([$ring])];
+
+        yield 'MultiPolygon' => [$builder->createMultiPolygon([[$ring]])];
     }
 }

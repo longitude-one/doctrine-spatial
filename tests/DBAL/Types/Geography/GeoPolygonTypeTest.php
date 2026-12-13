@@ -24,11 +24,11 @@ use Doctrine\DBAL\Types\Exception\TypeNotRegistered;
 use Doctrine\DBAL\Types\Type;
 use LongitudeOne\Spatial\DBAL\Types\Geography\PolygonType;
 use LongitudeOne\Spatial\Exception\InvalidValueException;
-use LongitudeOne\Spatial\PHP\Types\Geography\LineString;
-use LongitudeOne\Spatial\PHP\Types\Geography\Point;
-use LongitudeOne\Spatial\PHP\Types\Geography\Polygon;
 use LongitudeOne\Spatial\Tests\Fixtures\GeoPolygonEntity;
 use LongitudeOne\Spatial\Tests\PersistOrmTestCase;
+use LongitudeOne\SpatialTypes\Types\Dimension2\Geography\LineStringImmutable as LineString;
+use LongitudeOne\SpatialTypes\Types\Dimension2\Geography\PointImmutable as Point;
+use LongitudeOne\SpatialTypes\Types\Dimension2\Geography\PolygonImmutable as Polygon;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 
@@ -72,17 +72,20 @@ class GeoPolygonTypeTest extends PersistOrmTestCase
         ];
         $entity = new GeoPolygonEntity();
 
-        $entity->setPolygon(new Polygon($rings));
+        $polygon = new Polygon($rings);
+        $entity->setPolygon($polygon);
         $this->getEntityManager()->persist($entity);
         $this->getEntityManager()->flush();
         $this->getEntityManager()->clear();
 
         $result = $this->getEntityManager()
             ->getRepository(get_class($entity))
-            ->findByPolygon(new Polygon($rings))
+            ->findByPolygon($polygon)
         ;
 
-        static::assertEquals($entity, $result[0]);
+        static::assertCount(1, $result);
+        static::assertSame($entity->getId(), $result[0]->getId());
+        static::assertEquals($polygon->withSrid(4326), $result[0]->getPolygon());
     }
 
     /**

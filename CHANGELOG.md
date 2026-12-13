@@ -4,6 +4,16 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## Unreleased (7.0)
+
+### Breaking changes
+
+* Doctrine Spatial uses Spatial Types 1.0 objects for writes and returns immutable Spatial Types objects on hydration. The bundled PHP spatial classes have been removed.
+  Update entity properties, accessors, and constructors as shown in the [migration guide](docs/Migration7.rst).
+* SRID 0 rows in MySQL hydrate as Spatial Types values with SRID 0. MySQL and MariaDB now preserve explicit SRIDs for supported XY values.
+  PostGIS defaults to 0 for Geometry and 4326 for Geography. SQL Server defaults to 0 for Geometry and requires an explicit supported SRID for Geography.
+* SQL Server's `geopoint`, `geolinestring`, and `geopolygon` mappings now declare `GEOGRAPHY`. Review columns created by earlier releases using these mappings.
+
 ## [6.0.0](https://github.com/longitude-one/doctrine-spatial/compare/5.0.5...6.0.0) (2026-09-12)
 
 ### ⚠ BREAKING CHANGES

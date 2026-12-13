@@ -31,6 +31,7 @@ Contents
    Installation
    Configuration
    Entity
+   Migration7
    Repository
    Glossary
    Contributing

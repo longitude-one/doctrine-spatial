@@ -20,11 +20,11 @@ namespace LongitudeOne\Spatial\Tests\Issues;
 
 use Doctrine\DBAL\ParameterType;
 use Doctrine\DBAL\Platforms\MySQLPlatform;
-use LongitudeOne\Spatial\PHP\Types\Geometry\Point;
 use LongitudeOne\Spatial\Tests\Fixtures\PointEntity;
 use LongitudeOne\Spatial\Tests\Fixtures\SpatialTypesPointEntity;
 use LongitudeOne\Spatial\Tests\PersistOrmTestCase;
 use LongitudeOne\SpatialTypes\Types\Dimension2\Geometry\PointImmutable;
+use LongitudeOne\SpatialTypes\Types\Dimension2\Geometry\PointImmutable as Point;
 use PHPUnit\Framework\Attributes\Group;
 
 /**
@@ -78,9 +78,9 @@ class Issue17Test extends PersistOrmTestCase
     }
 
     /**
-     * Hydrate the existing PHP Point class for a legacy row with default SRID.
+     * Hydrate a Spatial Types point when the stored row has SRID 0.
      */
-    public function testLegacyPointWithDefaultSridRoundTrip(): void
+    public function testPointWithDefaultSridRoundTrip(): void
     {
         $manager = $this->getEntityManager();
         $entity = new PointEntity();
@@ -91,6 +91,6 @@ class Issue17Test extends PersistOrmTestCase
 
         $result = $manager->find(PointEntity::class, $entity->getId());
         static::assertInstanceOf(PointEntity::class, $result);
-        static::assertEquals($entity->getPoint(), $result->getPoint());
+        static::assertEquals(new Point(2, 48, 0), $result->getPoint());
     }
 }

@@ -23,8 +23,7 @@ use Doctrine\ORM\Mapping\Entity;
 use Doctrine\ORM\Mapping\GeneratedValue;
 use Doctrine\ORM\Mapping\Id;
 use Doctrine\ORM\Mapping\Table;
-use LongitudeOne\Spatial\PHP\Types\Geometry\MultiPoint;
-use LongitudeOne\SpatialTypes\Interfaces\MultiPointInterface as SpatialTypesValue;
+use LongitudeOne\SpatialTypes\Interfaces\MultiPointInterface;
 
 /**
  * Multipoint entity.
@@ -44,7 +43,7 @@ class MultiPointEntity implements SingleEntityInterface
     protected int $id;
 
     #[Column(type: 'multipoint', nullable: true)]
-    protected MultiPoint|SpatialTypesValue $multiPoint;
+    protected MultiPointInterface $multiPoint;
 
     /**
      * Get id.
@@ -57,7 +56,7 @@ class MultiPointEntity implements SingleEntityInterface
     /**
      * Get multipoint.
      */
-    public function getMultiPoint(): MultiPoint|SpatialTypesValue
+    public function getMultiPoint(): MultiPointInterface
     {
         return $this->multiPoint;
     }
@@ -65,9 +64,9 @@ class MultiPointEntity implements SingleEntityInterface
     /**
      * Set multipoint.
      *
-     * @param MultiPoint $multiPoint multipoint to set
+     * @param MultiPointInterface $multiPoint multipoint to set
      */
-    public function setMultiPoint(MultiPoint $multiPoint): self
+    public function setMultiPoint(MultiPointInterface $multiPoint): self
     {
         $this->multiPoint = $multiPoint;
 

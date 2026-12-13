@@ -22,15 +22,13 @@ use LongitudeOne\Core\Enum\GeometryTypeEnum;
 use LongitudeOne\Core\Enum\SpatialModelEnum;
 use LongitudeOne\Spatial\DBAL\Types\AbstractSpatialType;
 use LongitudeOne\Spatial\Exception\InvalidValueException;
-use LongitudeOne\Spatial\PHP\Types\SpatialInterface;
 use LongitudeOne\SpatialDecoder\Strategy\MariaDbDecoderStrategy;
-use LongitudeOne\SpatialDecoder\Strategy\WktDecoderStrategy;
 use LongitudeOne\SpatialEncoder\Strategy\MariaDbEncoderStrategy;
 use LongitudeOne\SpatialTypes\Interfaces\CollectionInterface;
 use LongitudeOne\SpatialTypes\Interfaces\LineStringInterface;
 use LongitudeOne\SpatialTypes\Interfaces\PointInterface;
 use LongitudeOne\SpatialTypes\Interfaces\PolygonInterface;
-use LongitudeOne\SpatialTypes\Interfaces\SpatialInterface as SpatialTypesValue;
+use LongitudeOne\SpatialTypes\Interfaces\SpatialInterface;
 
 /**
  * Translate MariaDB spatial values between Doctrine mappings and the MariaDB strategies.
@@ -45,7 +43,7 @@ final class MariaDbValueCodec
      * @param AbstractSpatialType $type  the mapped type
      * @param string              $value the hexadecimal projection prefixed with 0x
      */
-    public function decodeGeometry(AbstractSpatialType $type, string $value): SpatialTypesValue
+    public function decodeGeometry(AbstractSpatialType $type, string $value): SpatialInterface
     {
         $hex = mb_substr($value, 2);
         if (!ctype_xdigit($hex) || 0 !== mb_strlen($hex) % 2) {
@@ -63,9 +61,9 @@ final class MariaDbValueCodec
      * Encode the mapped value as MariaDB's SRID-prefixed bytes.
      *
      * @param AbstractSpatialType $type  the mapped type
-     * @param SpatialTypesValue   $value the value to store
+     * @param SpatialInterface    $value the value to store
      */
-    public function encodeGeometry(AbstractSpatialType $type, SpatialTypesValue $value): string
+    public function encodeGeometry(AbstractSpatialType $type, SpatialInterface $value): string
     {
         if ($value->getFamily() !== $this->getFamily($type)) {
             throw new InvalidValueException('The spatial value must match the mapped MariaDB family.');
@@ -77,23 +75,11 @@ final class MariaDbValueCodec
     }
 
     /**
-     * Encode legacy values with the default SRID used by the former MariaDB write path.
-     *
-     * @param SpatialInterface $value the legacy spatial value
-     */
-    public function encodeLegacy(SpatialInterface $value): string
-    {
-        $wkt = sprintf('%s(%s)', mb_strtoupper($value->getType()), $value);
-
-        return $this->encodeHex((new WktDecoderStrategy())->decode($wkt));
-    }
-
-    /**
      * Reject unsupported EMPTY values, including those nested within a shape.
      *
-     * @param SpatialTypesValue $value the shape to validate
+     * @param SpatialInterface $value the shape to validate
      */
-    private function checkGeometryContents(SpatialTypesValue $value): void
+    private function checkGeometryContents(SpatialInterface $value): void
     {
         if ($value instanceof PointInterface) {
             if (null === $value->getX() || null === $value->getY()) {
@@ -126,9 +112,9 @@ final class MariaDbValueCodec
      * Match the SQL type for dedicated spatial columns.
      *
      * @param AbstractSpatialType $type  the mapped type
-     * @param SpatialTypesValue   $value the geometry to validate
+     * @param SpatialInterface    $value the geometry to validate
      */
-    private function checkGeometryType(AbstractSpatialType $type, SpatialTypesValue $value): void
+    private function checkGeometryType(AbstractSpatialType $type, SpatialInterface $value): void
     {
         $mappedType = mb_strtolower($type->getSQLType());
         if (in_array($mappedType, ['geometry', 'geography'], true)) {
@@ -143,9 +129,9 @@ final class MariaDbValueCodec
     /**
      * Encode a checked spatial value for a DBAL string parameter.
      *
-     * @param SpatialTypesValue $value the shape to encode
+     * @param SpatialInterface $value the shape to encode
      */
-    private function encodeHex(SpatialTypesValue $value): string
+    private function encodeHex(SpatialInterface $value): string
     {
         $this->checkGeometryContents($value);
 
@@ -159,7 +145,7 @@ final class MariaDbValueCodec
      */
     private function getFamily(AbstractSpatialType $type): SpatialModelEnum
     {
-        return SpatialInterface::GEOGRAPHY === $type->getTypeFamily()
+        return SpatialModelEnum::GEOGRAPHY->value === $type->getTypeFamily()
             ? SpatialModelEnum::GEOGRAPHY
             : SpatialModelEnum::GEOMETRY;
     }
