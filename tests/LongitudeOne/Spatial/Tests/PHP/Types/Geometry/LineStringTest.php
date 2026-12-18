@@ -183,6 +183,24 @@ class LineStringTest extends TestCase
     }
 
     /**
+     * Test that numeric string coordinates are converted to numbers.
+     */
+    public function testLineStringFromNumericStringsToArray(): void
+    {
+        // @phpstan-ignore argument.type
+        $lineString = new LineString([
+            ['1.5', '2.5'],
+            ['3', '4'],
+            [5, 6.25],
+        ]);
+
+        static::assertSame(
+            [[1.5, 2.5], [3, 4], [5, 6.25]],
+            $lineString->toArray()
+        );
+    }
+
+    /**
      * Test to convert line to array.
      */
     public function testLineStringFromObjectsToArray(): void

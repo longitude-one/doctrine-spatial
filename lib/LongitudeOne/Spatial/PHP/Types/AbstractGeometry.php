@@ -203,7 +203,7 @@ abstract class AbstractGeometry implements \JsonSerializable, SpatialInterface
         }
 
         if (is_array($point) && 2 == count($point) && is_numeric($point[0]) && is_numeric($point[1])) {
-            return array_values($point);
+            return array_map(static fn ($coordinate) => $coordinate + 0, array_values($point));
         }
 
         throw new InvalidValueException(sprintf(
