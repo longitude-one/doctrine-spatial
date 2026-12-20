@@ -257,7 +257,7 @@ abstract class AbstractPoint extends AbstractGeometry implements PointInterface
      */
     private function setCartesianCoordinate(float|int|string $coordinate): float|int
     {
-        if (is_integer($coordinate) || is_float($coordinate)) {
+        if (is_int($coordinate) || is_float($coordinate)) {
             // We don't check the range of the value.
             return $coordinate;
         }
@@ -278,7 +278,7 @@ abstract class AbstractPoint extends AbstractGeometry implements PointInterface
      */
     private function setGeodesicCoordinate(float|int|string $coordinate, int $min, int $max): float|int
     {
-        if (is_integer($coordinate) || is_float($coordinate)) {
+        if (is_int($coordinate) || is_float($coordinate)) {
             // We check the range of the value.
             return $this->checkRange($coordinate, $min, $max);
         }
