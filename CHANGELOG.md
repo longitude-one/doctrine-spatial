@@ -4,19 +4,20 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
-## Unreleased (7.0)
+## [6.0.1](https://github.com/longitude-one/doctrine-spatial/compare/6.0.0...6.0.1) (2026-12-20)
 
-### Breaking changes
+### 🐛 Bug Fixes
 
-* Doctrine Spatial uses Spatial Types 1.0 objects for writes and returns immutable Spatial Types objects on hydration. The bundled PHP spatial classes have been removed.
-  Update entity properties, accessors, and constructors as shown in the [migration guide](docs/Migration7.rst).
-* SRID 0 rows in MySQL hydrate as Spatial Types values with SRID 0. MySQL and MariaDB now preserve explicit SRIDs for supported XY values.
-  PostGIS defaults to 0 for Geometry and 4326 for Geography. SQL Server defaults to 0 for Geometry and requires an explicit supported SRID for Geography.
-* SQL Server's `geopoint`, `geolinestring`, and `geopolygon` mappings now declare `GEOGRAPHY`. Review columns created by earlier releases using these mappings.
+* **ci:** modernize SQL Server ODBC installation ([0d6c1b9](https://github.com/longitude-one/doctrine-spatial/commit/0d6c1b9b2e5861f808bb1b175333690507c4b9b1))
+* replace deprecated is_integer() with is_int() ([3cc0d38](https://github.com/longitude-one/doctrine-spatial/commit/3cc0d3856ade20c540a019c93d5065f2a1f8f77f))
 
-### Dependencies
+### 🔧 Maintenance
 
-* Adopt stable Spatial Types 1.0 with Spatial Encoder `1.0.0-RC.4` and Spatial Decoder `1.0.0-RC.3` as minimum codec versions for Spatial Core 2 compatibility.
+* **deps:** bump anyio from 4.14.1 to 4.14.2 in /docker/sphinx ([497540f](https://github.com/longitude-one/doctrine-spatial/commit/497540fdbdb160395aed67b5b71cecdd57f5c307))
+* **deps:** bump certifi from 2026.6.17 to 2026.10.19 in /docker/sphinx ([33766fc](https://github.com/longitude-one/doctrine-spatial/commit/33766fc103eb7a4d88c05579e253556abd1b8d28))
+* **deps:** bump symfony/config in /quality/php-mess-detector ([c111f5b](https://github.com/longitude-one/doctrine-spatial/commit/c111f5bbb11560ab6dfefb715c1c1d56ccc19abd))
+* **deps:** bump urllib3 from 2.7.0 to 2.8.0 in /docker/sphinx ([c43a95a](https://github.com/longitude-one/doctrine-spatial/commit/c43a95a1ee02d95e45f29f63363cbba59f6e4581))
+* expand and streamline quality checks ([c439d4d](https://github.com/longitude-one/doctrine-spatial/commit/c439d4da4401d499a86d9b2ed3293490cb5d2e2b))
 
 ## [6.0.0](https://github.com/longitude-one/doctrine-spatial/compare/5.0.5...6.0.0) (2026-09-12)
 
