@@ -1,8 +1,21 @@
 # Changelog
 
-<!-- markdownlint-configure-file { "MD004": false, "MD024": { "siblings_only": true } } -->
-
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
+
+## [6.0.1](https://github.com/longitude-one/doctrine-spatial/compare/6.0.0...6.0.1) (2026-12-20)
+
+### 🐛 Bug Fixes
+
+* **ci:** modernize SQL Server ODBC installation ([0d6c1b9](https://github.com/longitude-one/doctrine-spatial/commit/0d6c1b9b2e5861f808bb1b175333690507c4b9b1))
+* replace deprecated is_integer() with is_int() ([3cc0d38](https://github.com/longitude-one/doctrine-spatial/commit/3cc0d3856ade20c540a019c93d5065f2a1f8f77f))
+
+### 🔧 Maintenance
+
+* **deps:** bump anyio from 4.14.1 to 4.14.2 in /docker/sphinx ([497540f](https://github.com/longitude-one/doctrine-spatial/commit/497540fdbdb160395aed67b5b71cecdd57f5c307))
+* **deps:** bump certifi from 2026.6.17 to 2026.10.19 in /docker/sphinx ([33766fc](https://github.com/longitude-one/doctrine-spatial/commit/33766fc103eb7a4d88c05579e253556abd1b8d28))
+* **deps:** bump symfony/config in /quality/php-mess-detector ([c111f5b](https://github.com/longitude-one/doctrine-spatial/commit/c111f5bbb11560ab6dfefb715c1c1d56ccc19abd))
+* **deps:** bump urllib3 from 2.7.0 to 2.8.0 in /docker/sphinx ([c43a95a](https://github.com/longitude-one/doctrine-spatial/commit/c43a95a1ee02d95e45f29f63363cbba59f6e4581))
+* expand and streamline quality checks ([c439d4d](https://github.com/longitude-one/doctrine-spatial/commit/c439d4da4401d499a86d9b2ed3293490cb5d2e2b))
 
 ## [6.0.0](https://github.com/longitude-one/doctrine-spatial/compare/5.0.5...6.0.0) (2026-09-12)
 
