@@ -18,11 +18,11 @@ declare(strict_types=1);
 
 namespace LongitudeOne\Spatial\DBAL\Platform;
 
-use LongitudeOne\Core\Enum\SpatialModelEnum;
 use LongitudeOne\Spatial\DBAL\Platform\Internal\MariaDbValueCodec;
 use LongitudeOne\Spatial\DBAL\Types\AbstractSpatialType;
 use LongitudeOne\Spatial\Exception\MissingArgumentException;
 use LongitudeOne\Spatial\Exception\UnsupportedTypeException;
+use LongitudeOne\SpatialCore\Enum\SpatialModelEnum;
 use LongitudeOne\SpatialTypes\Interfaces\SpatialInterface;
 
 /**

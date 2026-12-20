@@ -18,10 +18,10 @@ declare(strict_types=1);
 
 namespace LongitudeOne\Spatial\DBAL\Platform\Internal;
 
-use LongitudeOne\Core\Enum\GeometryTypeEnum;
-use LongitudeOne\Core\Enum\SpatialModelEnum;
 use LongitudeOne\Spatial\DBAL\Types\AbstractSpatialType;
 use LongitudeOne\Spatial\Exception\InvalidValueException;
+use LongitudeOne\SpatialCore\Enum\GeometryTypeEnum;
+use LongitudeOne\SpatialCore\Enum\SpatialModelEnum;
 use LongitudeOne\SpatialDecoder\Strategy\MariaDbDecoderStrategy;
 use LongitudeOne\SpatialEncoder\Strategy\MariaDbEncoderStrategy;
 use LongitudeOne\SpatialTypes\Interfaces\CollectionInterface;

@@ -94,6 +94,9 @@ These versions may change as the CI test matrix evolves.
 Doctrine Spatial 7.0 takes public Spatial Types objects as inputs and hydrates immutable Spatial Types objects. Update entity properties, accessors, and constructors that used the
 PHP classes bundled with earlier releases. See the [migration guide](docs/Migration7.rst) for the mapping and value construction changes.
 
+The current 7.0 development branch uses stable Spatial Types 1.0 and requires at least Spatial Encoder `1.0.0-RC.4` and Spatial Decoder `1.0.0-RC.3`.
+These codec versions support Spatial Core 2.
+
 | Database | SRID when omitted |
 | -------- | ----------------- |
 | MySQL | 0 |

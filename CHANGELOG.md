@@ -14,6 +14,10 @@ All notable changes to this project will be documented in this file. See [commit
   PostGIS defaults to 0 for Geometry and 4326 for Geography. SQL Server defaults to 0 for Geometry and requires an explicit supported SRID for Geography.
 * SQL Server's `geopoint`, `geolinestring`, and `geopolygon` mappings now declare `GEOGRAPHY`. Review columns created by earlier releases using these mappings.
 
+### Dependencies
+
+* Adopt stable Spatial Types 1.0 with Spatial Encoder `1.0.0-RC.4` and Spatial Decoder `1.0.0-RC.3` as minimum codec versions for Spatial Core 2 compatibility.
+
 ## [6.0.0](https://github.com/longitude-one/doctrine-spatial/compare/5.0.5...6.0.0) (2026-09-12)
 
 ### ⚠ BREAKING CHANGES

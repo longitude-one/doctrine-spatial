@@ -20,10 +20,10 @@ namespace LongitudeOne\Spatial\Tests\Unit\DBAL\Types\Geometry;
 
 use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
-use LongitudeOne\Core\Enum\SpatialModelEnum;
 use LongitudeOne\Spatial\DBAL\Platform\MySql;
 use LongitudeOne\Spatial\DBAL\Platform\PostgreSql;
 use LongitudeOne\Spatial\DBAL\Types\Geometry\PolygonType;
+use LongitudeOne\SpatialCore\Enum\SpatialModelEnum;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 

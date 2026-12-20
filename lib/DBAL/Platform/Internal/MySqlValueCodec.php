@@ -18,8 +18,8 @@ declare(strict_types=1);
 
 namespace LongitudeOne\Spatial\DBAL\Platform\Internal;
 
-use LongitudeOne\Core\Enum\SpatialModelEnum;
 use LongitudeOne\Spatial\Exception\InvalidValueException;
+use LongitudeOne\SpatialCore\Enum\SpatialModelEnum;
 use LongitudeOne\SpatialDecoder\Strategy\MySQLDecoderStrategy;
 use LongitudeOne\SpatialEncoder\Strategy\MySQLBinaryStrategy;
 use LongitudeOne\SpatialTypes\Interfaces\PointInterface as SpatialTypesPoint;

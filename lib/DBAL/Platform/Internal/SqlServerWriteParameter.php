@@ -18,8 +18,8 @@ declare(strict_types=1);
 
 namespace LongitudeOne\Spatial\DBAL\Platform\Internal;
 
-use LongitudeOne\Core\Enum\GeometryTypeEnum;
 use LongitudeOne\Spatial\Exception\InvalidValueException;
+use LongitudeOne\SpatialCore\Enum\GeometryTypeEnum;
 use LongitudeOne\SpatialEncoder\Strategy\SqlServerGeographyEncoderStrategy;
 use LongitudeOne\SpatialEncoder\Strategy\SqlServerGeometryEncoderStrategy;
 use LongitudeOne\SpatialEncoder\Strategy\SqlServerWktEncoderStrategy;
