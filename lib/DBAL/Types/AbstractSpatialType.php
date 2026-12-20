@@ -25,7 +25,7 @@ use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Platforms\SQLServerPlatform;
 use Doctrine\DBAL\Types\Exception\TypeNotRegistered;
 use Doctrine\DBAL\Types\Type;
-use LongitudeOne\Spatial\DBAL\Platform\Internal\SqlServerValueCodec;
+use LongitudeOne\Spatial\DBAL\Platform\AbstractPlatform as SpatialPlatform;
 use LongitudeOne\Spatial\DBAL\Platform\MariaDB;
 use LongitudeOne\Spatial\DBAL\Platform\MySql;
 use LongitudeOne\Spatial\DBAL\Platform\PlatformInterface;
@@ -33,8 +33,8 @@ use LongitudeOne\Spatial\DBAL\Platform\PostgreSql;
 use LongitudeOne\Spatial\DBAL\Platform\SqlServer;
 use LongitudeOne\Spatial\Exception\InvalidValueException;
 use LongitudeOne\Spatial\Exception\UnsupportedPlatformException;
-use LongitudeOne\Spatial\PHP\Types\SpatialInterface;
-use LongitudeOne\SpatialTypes\Interfaces\SpatialInterface as SpatialTypesValue;
+use LongitudeOne\SpatialCore\Enum\SpatialModelEnum;
+use LongitudeOne\SpatialTypes\Interfaces\SpatialInterface;
 
 /**
  * Abstract Doctrine GEOMETRY type.
@@ -70,24 +70,13 @@ abstract class AbstractSpatialType extends Type implements DoctrineSpatialTypeIn
      * @param mixed            $value    the value to convert
      * @param AbstractPlatform $platform the database platform
      *
-     * @throws InvalidValueException        when value is not an instance of Geometry Interface
+     * @throws InvalidValueException        when the value is outside the Spatial Types contract
      * @throws UnsupportedPlatformException when platform is unsupported
      */
     public function convertToDatabaseValue(mixed $value, AbstractPlatform $platform): ?string
     {
         if (null === $value) {
             return null;
-        }
-
-        if ($value instanceof SpatialTypesValue) {
-            $spatialPlatform = $this->getSpatialPlatform($platform);
-            if ($spatialPlatform instanceof SqlServer) {
-                return (new SqlServerValueCodec())->encodeGeometry($this, $value);
-            }
-
-            if ($spatialPlatform instanceof MySql || $spatialPlatform instanceof MariaDB || $spatialPlatform instanceof PostgreSql) {
-                return $spatialPlatform->encodeGeometry($this, $value);
-            }
         }
 
         if (!$value instanceof SpatialInterface) {
@@ -120,31 +109,13 @@ abstract class AbstractSpatialType extends Type implements DoctrineSpatialTypeIn
      *
      * @throws UnsupportedPlatformException when platform is unsupported
      */
-    public function convertToPHPValue($value, AbstractPlatform $platform): SpatialInterface|SpatialTypesValue|null
+    public function convertToPHPValue($value, AbstractPlatform $platform): ?SpatialInterface
     {
         if (null === $value) {
             return null;
         }
 
-        $spatialPlatform = $this->getSpatialPlatform($platform);
-        if ($spatialPlatform instanceof SqlServer) {
-            return (new SqlServerValueCodec())->decodeGeometry($this, $value);
-        }
-
-        if (($spatialPlatform instanceof MySql || $spatialPlatform instanceof MariaDB)
-            && is_string($value) && str_starts_with($value, '0x')) {
-            return $spatialPlatform->decodeGeometry($this, $value);
-        }
-
-        if ($spatialPlatform instanceof PostgreSql) {
-            return $spatialPlatform->decodeGeometry($this, $value);
-        }
-
-        if (!is_resource($value) && ctype_alpha($value[0])) {
-            return $spatialPlatform->convertStringToPhpValue($this, $value);
-        }
-
-        return $spatialPlatform->convertBinaryToPhpValue($this, $value);
+        return $this->getSpatialPlatform($platform)->decodeGeometry($this, $value);
     }
 
     // phpcs:enable
@@ -229,11 +200,11 @@ abstract class AbstractSpatialType extends Type implements DoctrineSpatialTypeIn
     // phpcs:enable
 
     /**
-     * @return (SpatialInterface::GEOGRAPHY|SpatialInterface::GEOMETRY)
+     * Return the family name used for the mapped SQL type.
      */
     public function getTypeFamily(): string
     {
-        return $this instanceof GeographyType ? SpatialInterface::GEOGRAPHY : SpatialInterface::GEOMETRY;
+        return $this instanceof GeographyType ? SpatialModelEnum::GEOGRAPHY->value : SpatialModelEnum::GEOMETRY->value;
     }
 
     // phpcs:disable Generic.NamingConventions.CamelCapsFunctionName.ScopeNotCamelCaps
@@ -274,7 +245,7 @@ abstract class AbstractSpatialType extends Type implements DoctrineSpatialTypeIn
      *
      * @throws UnsupportedPlatformException when platform is unknown by the library
      */
-    private function getSpatialPlatform(AbstractPlatform $platform): PlatformInterface
+    private function getSpatialPlatform(AbstractPlatform $platform): SpatialPlatform
     {
         if ($platform instanceof MariaDBPlatform) {
             return new MariaDB();

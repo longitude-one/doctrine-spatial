@@ -58,7 +58,7 @@ class SpSnapToGridTest extends PersistOrmTestCase
     #[Group('geometry')]
     public function testSelectStSnapToGridSignature2Parameters(): void
     {
-        $this->createAndPersistGeometricPoint('in grid', '1.25', '2.55');
+        $this->createAndPersistGeometricPoint('1.25', '2.55');
 
         $query = $this->getEntityManager()->createQuery(
             'SELECT ST_AsText(PgSql_SnapToGrid(p.point, 0.5)) FROM LongitudeOne\Spatial\Tests\Fixtures\PointEntity p'
@@ -78,7 +78,7 @@ class SpSnapToGridTest extends PersistOrmTestCase
     #[Group('geometry')]
     public function testSelectStSnapToGridSignature3Parameters(): void
     {
-        $this->createAndPersistGeometricPoint('in grid', '1.25', '2.55');
+        $this->createAndPersistGeometricPoint('1.25', '2.55');
 
         $query = $this->getEntityManager()->createQuery(
             'SELECT ST_AsText(PgSql_SnapToGrid(p.point, 0.5, 1)) FROM LongitudeOne\Spatial\Tests\Fixtures\PointEntity p'
@@ -98,7 +98,7 @@ class SpSnapToGridTest extends PersistOrmTestCase
     #[Group('geometry')]
     public function testSelectStSnapToGridSignature5Parameters(): void
     {
-        $this->createAndPersistGeometricPoint('in grid', '5.25', '6.55');
+        $this->createAndPersistGeometricPoint('5.25', '6.55');
 
         $query = $this->getEntityManager()->createQuery(
             'SELECT ST_AsText(PgSql_SnapToGrid(p.point, 5.55, 6.25, 0.5, 0.5)) FROM LongitudeOne\Spatial\Tests\Fixtures\PointEntity p'
@@ -118,7 +118,7 @@ class SpSnapToGridTest extends PersistOrmTestCase
     #[Group('geometry')]
     public function testSelectStSnapToGridSignature6Parameters(): void
     {
-        $this->createAndPersistGeometricPoint('in grid', '5.25', '6.55');
+        $this->createAndPersistGeometricPoint('5.25', '6.55');
 
         $query = $this->getEntityManager()->createQuery(
             'SELECT ST_AsText(PgSql_SnapToGrid(p.point, p.point, 0.005, 0.025, 0.5, 0.01)) FROM LongitudeOne\Spatial\Tests\Fixtures\PointEntity p'

@@ -23,7 +23,7 @@ use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use LongitudeOne\Spatial\DBAL\Platform\MySql;
 use LongitudeOne\Spatial\DBAL\Platform\PostgreSql;
 use LongitudeOne\Spatial\DBAL\Types\GeometryType;
-use LongitudeOne\Spatial\PHP\Types\SpatialInterface;
+use LongitudeOne\SpatialCore\Enum\SpatialModelEnum;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
@@ -83,6 +83,6 @@ class GeometryTypeTest extends TestCase
      */
     public function testTypeFamily(): void
     {
-        static::assertSame(SpatialInterface::GEOMETRY, $this->type->getTypeFamily());
+        static::assertSame(SpatialModelEnum::GEOMETRY->value, $this->type->getTypeFamily());
     }
 }

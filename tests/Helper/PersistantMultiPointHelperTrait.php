@@ -19,9 +19,9 @@ declare(strict_types=1);
 namespace LongitudeOne\Spatial\Tests\Helper;
 
 use Doctrine\ORM\EntityManagerInterface;
-use LongitudeOne\Spatial\Exception\InvalidValueException;
-use LongitudeOne\Spatial\PHP\Types\Geometry\MultiPoint;
 use LongitudeOne\Spatial\Tests\Fixtures\MultiPointEntity;
+use LongitudeOne\SpatialTypes\Types\Dimension2\Geometry\MultiPointImmutable as MultiPoint;
+use LongitudeOne\SpatialTypes\Types\Dimension2\Geometry\PointImmutable as Point;
 
 /**
  * MultipointPointHelperTrait Trait.
@@ -36,29 +36,23 @@ use LongitudeOne\Spatial\Tests\Fixtures\MultiPointEntity;
  * @author  Alexandre Tranchant <alexandre.tranchant@gmail.com>
  * @license https://alexandre-tranchant.mit-license.org MIT
  *
- * @method        EntityManagerInterface getEntityManager()
- * @method static never                  fail(string $message='')
+ * @method EntityManagerInterface getEntityManager()
  *
  * @internal
  */
 trait PersistantMultiPointHelperTrait
 {
-    use PointHelperTrait;
-
     /**
      * Create A Multipoint entity composed of four points and persist it in database.
      */
     protected function persistFourPoints(): MultiPointEntity
     {
-        try {
-            $multipoint = new MultiPoint([]);
-            $multipoint->addPoint(self::createGeometryPoint('0 0', '0', '0'));
-            $multipoint->addPoint(self::createGeometryPoint('0 1', '0', '1'));
-            $multipoint->addPoint(self::createGeometryPoint('1 0', '1', '0'));
-            $multipoint->addPoint(self::createGeometryPoint('1 1', '0', '1'));
-        } catch (InvalidValueException $e) {
-            self::fail(sprintf('Unable to create a multipoint (0 0, 0 1, 1 0, 1 1): %s', $e->getMessage()));
-        }
+        $multipoint = new MultiPoint([
+            new Point('0', '0'),
+            new Point('0', '1'),
+            new Point('1', '0'),
+            new Point('0', '1'),
+        ]);
 
         return $this->persistMultiPoint($multipoint);
     }
@@ -68,12 +62,9 @@ trait PersistantMultiPointHelperTrait
      */
     protected function persistSinglePoint(): MultiPointEntity
     {
-        try {
-            $multipoint = new MultiPoint([]);
-            $multipoint->addPoint(self::createGeometryPoint('0 0', '0', '0'));
-        } catch (InvalidValueException $e) {
-            self::fail(sprintf('Unable to create a multipoint (0 0): %s', $e->getMessage()));
-        }
+        $multipoint = new MultiPoint([
+            new Point('0', '0'),
+        ]);
 
         return $this->persistMultiPoint($multipoint);
     }

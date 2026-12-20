@@ -18,18 +18,15 @@ declare(strict_types=1);
 
 namespace LongitudeOne\Spatial\DBAL\Platform;
 
-use LongitudeOne\Core\Enum\GeometryTypeEnum;
-use LongitudeOne\Core\Enum\SpatialModelEnum;
 use LongitudeOne\Spatial\DBAL\Types\AbstractSpatialType;
 use LongitudeOne\Spatial\DBAL\Types\GeographyType;
 use LongitudeOne\Spatial\Exception\InvalidValueException;
 use LongitudeOne\Spatial\Exception\MissingArgumentException;
 use LongitudeOne\Spatial\Exception\UnsupportedTypeException;
-use LongitudeOne\Spatial\PHP\Types\SpatialInterface;
-use LongitudeOne\SpatialDecoder\Strategy\EwkbDecoderStrategy;
-use LongitudeOne\SpatialDecoder\Strategy\EwktDecoderStrategy;
+use LongitudeOne\SpatialCore\Enum\GeometryTypeEnum;
+use LongitudeOne\SpatialCore\Enum\SpatialModelEnum;
 use LongitudeOne\SpatialEncoder\Strategy\EwktTextStrategy;
-use LongitudeOne\SpatialTypes\Interfaces\SpatialInterface as SpatialTypesValue;
+use LongitudeOne\SpatialTypes\Interfaces\SpatialInterface;
 
 /**
  * PostgreSql spatial platform.
@@ -43,33 +40,23 @@ class PostgreSql extends AbstractPlatform
     public const DEFAULT_SRID = 4326;
 
     /**
-     * Convert to database value.
+     * Encode the mapped value as EWKT for the PostGIS constructor.
      *
-     * @param AbstractSpatialType $type  The spatial type
-     * @param SpatialInterface    $value The geometry interface
-     *
-     * @throws UnsupportedTypeException when the provided type is not supported
+     * @param AbstractSpatialType $type  Doctrine mapping
+     * @param SpatialInterface    $value spatial value to encode
      */
     public function convertToDatabaseValue(AbstractSpatialType $type, SpatialInterface $value): string
     {
-        if (!$type->supportsPlatform($this)) {
-            throw new UnsupportedTypeException(sprintf('Platform %s is not currently supported.', $this::class));
+        $family = $this->getSpatialModel($type);
+        $this->checkMapping($type, $family, $value);
+
+        $ewkt = (new EwktTextStrategy())->encode($value);
+
+        if (SpatialModelEnum::GEOGRAPHY === $family && 0 === $value->getSrid()) {
+            return sprintf('SRID=%d;%s', self::DEFAULT_SRID, $ewkt);
         }
 
-        $sridSQL = null;
-
-        if ($type instanceof GeographyType && null === $value->getSrid()) {
-            $value->setSrid(self::DEFAULT_SRID);
-        }
-
-        $srid = $value->getSrid();
-
-        if (null !== $srid) {
-            $sridSQL = sprintf('SRID=%d;', $srid);
-        }
-
-        // the unused variable $type is used by overriding method
-        return sprintf('%s%s(%s)', $sridSQL, mb_strtoupper($value->getType()), $value);
+        return $ewkt;
     }
 
     /**
@@ -110,7 +97,7 @@ class PostgreSql extends AbstractPlatform
      *
      * @internal
      */
-    public function decodeGeometry(AbstractSpatialType $type, $value): SpatialTypesValue
+    public function decodeGeometry(AbstractSpatialType $type, $value): SpatialInterface
     {
         if (is_resource($value)) {
             $value = stream_get_contents($value);
@@ -120,34 +107,11 @@ class PostgreSql extends AbstractPlatform
             throw new InvalidValueException('Expected a non-empty PostGIS projection.');
         }
 
-        $family = $this->getFamily($type);
-        $strategy = ctype_alpha($value[0]) ? new EwktDecoderStrategy(['mode' => $family]) : new EwkbDecoderStrategy(['mode' => $family]);
-        $geometry = $strategy->decode($value);
+        $family = $this->getSpatialModel($type);
+        $geometry = parent::decodeGeometry($type, $value);
         $this->checkMapping($type, $family, $geometry);
 
         return $geometry;
-    }
-
-    /**
-     * Encode the mapped value as EWKT for the PostGIS constructor.
-     *
-     * @param AbstractSpatialType $type  Doctrine mapping
-     * @param SpatialTypesValue   $value spatial value to encode
-     *
-     * @internal
-     */
-    public function encodeGeometry(AbstractSpatialType $type, SpatialTypesValue $value): string
-    {
-        $family = $this->getFamily($type);
-        $this->checkMapping($type, $family, $value);
-
-        $ewkt = (new EwktTextStrategy())->encode($value);
-
-        if (SpatialModelEnum::GEOGRAPHY === $family && 0 === $value->getSrid()) {
-            return sprintf('SRID=%d;%s', self::DEFAULT_SRID, $ewkt);
-        }
-
-        return $ewkt;
     }
 
     /**
@@ -187,9 +151,9 @@ class PostgreSql extends AbstractPlatform
      *
      * @param AbstractSpatialType $type   Doctrine mapping
      * @param SpatialModelEnum    $family mapped spatial family
-     * @param SpatialTypesValue   $value  spatial value to check
+     * @param SpatialInterface    $value  spatial value to check
      */
-    private function checkMapping(AbstractSpatialType $type, SpatialModelEnum $family, SpatialTypesValue $value): void
+    private function checkMapping(AbstractSpatialType $type, SpatialModelEnum $family, SpatialInterface $value): void
     {
         if (!$type->supportsPlatform($this)) {
             throw new UnsupportedTypeException(sprintf('Type %s is not supported on platform %s.', $type::class, $this::class));
@@ -212,15 +176,5 @@ class PostgreSql extends AbstractPlatform
         if ($expected !== mb_strtolower($type->getTypeFamily()) && $expected !== mb_strtolower($value->getType()->value)) {
             throw new InvalidValueException(sprintf('Expected a PostGIS %s value, received %s.', $expected, $value->getType()->value));
         }
-    }
-
-    /**
-     * Select the family from mapping metadata, which the projection does not carry.
-     *
-     * @param AbstractSpatialType $type Doctrine mapping
-     */
-    private function getFamily(AbstractSpatialType $type): SpatialModelEnum
-    {
-        return $type instanceof GeographyType ? SpatialModelEnum::GEOGRAPHY : SpatialModelEnum::GEOMETRY;
     }
 }

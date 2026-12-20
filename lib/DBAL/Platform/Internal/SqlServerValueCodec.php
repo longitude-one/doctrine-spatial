@@ -18,16 +18,12 @@ declare(strict_types=1);
 
 namespace LongitudeOne\Spatial\DBAL\Platform\Internal;
 
-use LongitudeOne\Core\Enum\SpatialModelEnum;
 use LongitudeOne\Spatial\DBAL\Types\AbstractSpatialType;
 use LongitudeOne\Spatial\Exception\InvalidValueException;
-use LongitudeOne\Spatial\PHP\Types\Geography\GeographyInterface;
-use LongitudeOne\Spatial\PHP\Types\PointInterface;
-use LongitudeOne\Spatial\PHP\Types\SpatialInterface;
+use LongitudeOne\SpatialCore\Enum\SpatialModelEnum;
 use LongitudeOne\SpatialDecoder\Strategy\SqlServerGeographyDecoderStrategy;
 use LongitudeOne\SpatialDecoder\Strategy\SqlServerGeometryDecoderStrategy;
-use LongitudeOne\SpatialTypes\Builder\SpatialBuilder;
-use LongitudeOne\SpatialTypes\Interfaces\SpatialInterface as SpatialTypesValue;
+use LongitudeOne\SpatialTypes\Interfaces\SpatialInterface;
 
 /**
  * Check the Doctrine mapping around SQL Server's native reads and single-parameter writes.
@@ -42,7 +38,7 @@ final class SqlServerValueCodec
      * @param AbstractSpatialType $type  mapped type
      * @param resource|string     $value driver result
      */
-    public function decodeGeometry(AbstractSpatialType $type, $value): SpatialTypesValue
+    public function decodeGeometry(AbstractSpatialType $type, $value): SpatialInterface
     {
         if (is_resource($value)) {
             $value = stream_get_contents($value);
@@ -51,7 +47,7 @@ final class SqlServerValueCodec
             throw new InvalidValueException('Expected a non-empty SQL Server native spatial value.');
         }
 
-        $decoder = SpatialInterface::GEOGRAPHY === $type->getTypeFamily()
+        $decoder = SpatialModelEnum::GEOGRAPHY->value === $type->getTypeFamily()
             ? new SqlServerGeographyDecoderStrategy()
             : new SqlServerGeometryDecoderStrategy();
         $shape = $decoder->decode($value);
@@ -64,9 +60,9 @@ final class SqlServerValueCodec
      * Encode one value in the family declared by the mapping.
      *
      * @param AbstractSpatialType $type  mapped type
-     * @param SpatialTypesValue   $value value to store
+     * @param SpatialInterface    $value value to store
      */
-    public function encodeGeometry(AbstractSpatialType $type, SpatialTypesValue $value): string
+    public function encodeGeometry(AbstractSpatialType $type, SpatialInterface $value): string
     {
         $this->checkMapping($type, $value);
 
@@ -74,35 +70,12 @@ final class SqlServerValueCodec
     }
 
     /**
-     * Adapt legacy XY objects without formatting or rounding their coordinates as text.
-     *
-     * @param AbstractSpatialType $type  mapped type
-     * @param SpatialInterface    $value legacy value
-     */
-    public function encodeLegacy(AbstractSpatialType $type, SpatialInterface $value): string
-    {
-        $family = $value instanceof GeographyInterface ? SpatialModelEnum::GEOGRAPHY : SpatialModelEnum::GEOMETRY;
-        $builder = SpatialBuilder::create()->family($family)->srid($value->getSrid() ?? 0);
-        $shape = match ($value->getType()) {
-            SpatialInterface::POINT => $value instanceof PointInterface ? $builder->point(...$value->toArray()) : throw new InvalidValueException('Expected a legacy point.'),
-            SpatialInterface::LINESTRING => $builder->createLineString($value->toArray()),
-            SpatialInterface::POLYGON => $builder->createPolygon($value->toArray()),
-            SpatialInterface::MULTIPOINT => $builder->createMultiPoint($value->toArray()),
-            SpatialInterface::MULTILINESTRING => $builder->createMultiLineString($value->toArray()),
-            SpatialInterface::MULTIPOLYGON => $builder->createMultiPolygon($value->toArray()),
-            default => throw new InvalidValueException('Unsupported legacy SQL Server spatial type.'),
-        };
-
-        return $this->encodeGeometry($type, $shape);
-    }
-
-    /**
      * SQL Server exposes only two column types, even for dedicated Doctrine mappings.
      *
      * @param AbstractSpatialType $type  mapped type
-     * @param SpatialTypesValue   $value value to check
+     * @param SpatialInterface    $value value to check
      */
-    private function checkMapping(AbstractSpatialType $type, SpatialTypesValue $value): void
+    private function checkMapping(AbstractSpatialType $type, SpatialInterface $value): void
     {
         $family = $type->getTypeFamily();
         if ($family !== $value->getFamily()->value || !in_array($type->getSQLType(), [$family, $value->getType()->value], true)) {

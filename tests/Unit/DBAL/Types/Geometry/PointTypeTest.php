@@ -25,12 +25,13 @@ use LongitudeOne\Spatial\DBAL\Platform\PostgreSql;
 use LongitudeOne\Spatial\DBAL\Types\Geometry\PointType;
 use LongitudeOne\Spatial\Exception\InvalidValueException;
 use LongitudeOne\Spatial\Exception\UnsupportedPlatformException;
-use LongitudeOne\Spatial\PHP\Types\Geometry\Point;
-use LongitudeOne\Spatial\PHP\Types\SpatialInterface;
+use LongitudeOne\SpatialCore\Enum\SpatialModelEnum;
 use LongitudeOne\SpatialEncoder\Exception\UnsupportedDimensionException;
 use LongitudeOne\SpatialEncoder\Strategy\MySQLBinaryStrategy;
+use LongitudeOne\SpatialTypes\Types\Dimension2\Geography\PointImmutable as GeographyPoint;
 use LongitudeOne\SpatialTypes\Types\Dimension2\Geometry\LineStringImmutable;
 use LongitudeOne\SpatialTypes\Types\Dimension2\Geometry\PointImmutable;
+use LongitudeOne\SpatialTypes\Types\Dimension2\Geometry\PointImmutable as Point;
 use LongitudeOne\SpatialTypes\Types\Dimension2\Point as MutablePoint;
 use LongitudeOne\SpatialTypes\Types\Dimension3z\Geometry\PointImmutable as PointZ;
 use PHPUnit\Framework\Attributes\Group;
@@ -70,14 +71,14 @@ class PointTypeTest extends TestCase
     }
 
     /**
-     * Code using the original point helper must supply an SRID for a Spatial Types point.
+     * The MySQL point encoder accepts Geometry points.
      */
-    public function testMySqlPointHelperRejectsDefaultSrid(): void
+    public function testMySqlPointHelperRejectsGeographyPoint(): void
     {
         $this->expectException(InvalidValueException::class);
-        $this->expectExceptionMessageIsOrContains('with an explicit SRID');
+        $this->expectExceptionMessageIsOrContains('Expected a Spatial Types Geometry Point.');
 
-        (new MySql())->encodePoint(new PointImmutable(2, 48));
+        (new MySql())->encodePoint(new GeographyPoint(2.25, 48.5, 4326));
     }
 
     /**
@@ -95,18 +96,18 @@ class PointTypeTest extends TestCase
     }
 
     /**
-     * The point helpers still support MySQL projections used before the general DBAL path.
+     * The point helpers hydrate immutable points for default and explicit SRIDs.
      */
     public function testMySqlPointHelpersPreserveHydrationContract(): void
     {
         $platform = new MySql();
-        $legacy = new Point(2.25, 48.5);
-        $modern = new MutablePoint(2.25, 48.5, 4326);
+        $default = new Point(2.25, 48.5);
+        $withSrid = new MutablePoint(2.25, 48.5, 4326);
 
-        static::assertEquals($legacy, $platform->decodePoint('0x'.$platform->encodePoint($legacy)));
+        static::assertEquals($default, $platform->decodePoint('0x'.$platform->encodePoint($default)));
         static::assertEquals(
             new PointImmutable(2.25, 48.5, 4326),
-            $platform->decodePoint('0x'.$platform->encodePoint($modern)),
+            $platform->decodePoint('0x'.$platform->encodePoint($withSrid)),
         );
     }
 
@@ -172,6 +173,6 @@ class PointTypeTest extends TestCase
      */
     public function testTypeFamily(): void
     {
-        static::assertSame(SpatialInterface::GEOMETRY, $this->type->getTypeFamily());
+        static::assertSame(SpatialModelEnum::GEOMETRY->value, $this->type->getTypeFamily());
     }
 }

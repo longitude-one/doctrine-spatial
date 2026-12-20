@@ -18,17 +18,16 @@ declare(strict_types=1);
 
 namespace LongitudeOne\Spatial\DBAL\Platform;
 
-use LongitudeOne\Geo\WKB\Exception\ExceptionInterface;
-use LongitudeOne\Geo\WKB\Parser as BinaryParser;
-use LongitudeOne\Geo\WKT\Parser as StringParser;
 use LongitudeOne\Spatial\DBAL\Types\AbstractSpatialType;
 use LongitudeOne\Spatial\DBAL\Types\DoctrineSpatialTypeInterface;
 use LongitudeOne\Spatial\DBAL\Types\GeographyType;
 use LongitudeOne\Spatial\Exception\InvalidValueException;
 use LongitudeOne\Spatial\Exception\MissingArgumentException;
 use LongitudeOne\Spatial\Exception\UnsupportedTypeException;
-use LongitudeOne\Spatial\PHP\Types\PointInterface;
-use LongitudeOne\Spatial\PHP\Types\SpatialInterface;
+use LongitudeOne\SpatialCore\Enum\SpatialModelEnum;
+use LongitudeOne\SpatialDecoder\Strategy\EwkbDecoderStrategy;
+use LongitudeOne\SpatialDecoder\Strategy\EwktDecoderStrategy;
+use LongitudeOne\SpatialTypes\Interfaces\SpatialInterface;
 
 /**
  * Abstract spatial platform.
@@ -88,7 +87,7 @@ abstract class AbstractPlatform implements PlatformInterface
      * @param DoctrineSpatialTypeInterface $type    The abstract spatial type
      * @param resource|string              $sqlExpr the SQL expression
      *
-     * @throws ExceptionInterface|InvalidValueException when the provided type is not supported
+     * @throws InvalidValueException when the projection cannot be read
      */
     public function convertBinaryToPhpValue(DoctrineSpatialTypeInterface $type, $sqlExpr): SpatialInterface
     {
@@ -96,13 +95,11 @@ abstract class AbstractPlatform implements PlatformInterface
             $sqlExpr = stream_get_contents($sqlExpr);
         }
 
-        if (false === $sqlExpr) {
+        if (!is_string($sqlExpr)) {
             throw new InvalidValueException('Invalid resource value.');
         }
 
-        $parser = new BinaryParser($sqlExpr);
-
-        return $this->newObjectFromValue($type, $parser->parse());
+        return (new EwkbDecoderStrategy(['mode' => $this->getSpatialModel($type)]))->decode($sqlExpr);
     }
 
     /**
@@ -110,15 +107,25 @@ abstract class AbstractPlatform implements PlatformInterface
      *
      * @param AbstractSpatialType $type    The abstract spatial type
      * @param string              $sqlExpr the SQL expression
-     *
-     * @throws InvalidValueException    when this extension does not support the provided type
-     * @throws UnsupportedTypeException when the provided type is not supported by the current platform
      */
     public function convertStringToPhpValue(AbstractSpatialType $type, $sqlExpr): SpatialInterface
     {
-        $parser = new StringParser($sqlExpr);
+        return (new EwktDecoderStrategy(['mode' => $this->getSpatialModel($type)]))->decode($sqlExpr);
+    }
 
-        return $this->newObjectFromValue($type, $parser->parse());
+    /**
+     * Hydrate WKT or WKB results returned by a direct DBAL projection.
+     *
+     * @param AbstractSpatialType $type  mapped type
+     * @param resource|string     $value projected value
+     */
+    public function decodeGeometry(AbstractSpatialType $type, $value): SpatialInterface
+    {
+        if (is_string($value) && '' !== $value && ctype_alpha($value[0])) {
+            return $this->convertStringToPhpValue($type, $value);
+        }
+
+        return $this->convertBinaryToPhpValue($type, $value);
     }
 
     /**
@@ -162,36 +169,14 @@ abstract class AbstractPlatform implements PlatformInterface
     }
 
     /**
-     * Create a spatial object from parsed value.
+     * Resolve the spatial family declared by a Doctrine mapping.
      *
-     * @param DoctrineSpatialTypeInterface                  $type  The type spatial type
-     * @param array{type: string, srid?: ?int, value:mixed} $value The value of the spatial object
-     *
-     * @throws InvalidValueException when the provided type is not supported
+     * @param DoctrineSpatialTypeInterface $type Doctrine mapping
      */
-    private function newObjectFromValue(DoctrineSpatialTypeInterface $type, array $value): SpatialInterface
+    protected function getSpatialModel(DoctrineSpatialTypeInterface $type): SpatialModelEnum
     {
-        $typeFamily = $type->getTypeFamily();
-        $typeName = mb_strtoupper($value['type']);
-
-        $constName = sprintf('%s::%s', SpatialInterface::class, $typeName);
-
-        if (!defined($constName)) {
-            throw new InvalidValueException(sprintf('Unsupported %s type "%s".', $typeFamily, $typeName));
-        }
-
-        /** @var string $constValue */
-        $constValue = constant($constName);
-
-        /** @var class-string<SpatialInterface> $class */
-        $class = sprintf('LongitudeOne\Spatial\PHP\Types\%s\%s', $typeFamily, $constValue);
-
-        if (is_a($class, PointInterface::class, true)) {
-            if (is_array($value['value']) && isset($value['value'][0], $value['value'][1])) {
-                return new $class($value['value'][0], $value['value'][1], $value['srid'] ?? null);
-            }
-        }
-
-        return new $class($value['value'], $value['srid'] ?? null);
+        return SpatialModelEnum::GEOGRAPHY->value === $type->getTypeFamily()
+            ? SpatialModelEnum::GEOGRAPHY
+            : SpatialModelEnum::GEOMETRY;
     }
 }

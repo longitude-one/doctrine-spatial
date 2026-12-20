@@ -64,7 +64,7 @@ Version 7 is planned as an intermediate release between versions 6 and 8, with t
 
 - Support for Z (elevation) and M (measure) dimensions
 - SRID support for MySQL and SQL Server
-- A new library ecosystem, including doctrine-spatial-types, geo-parser version 4, and new writers
+- Spatial Types 1.0 objects for entity mappings and DBAL conversions
 
 The release date will depend on the availability of contributors and on my ability to fund subscriptions to AI development tools.
 Donations of coffee through [Ko-fi](https://ko-fi.com/longitudeone) will go either towards actual coffee or towards AI subscriptions.
@@ -89,14 +89,22 @@ The [CI workflow](./.github/workflows/tests-php.yaml) tests the current developm
 
 These versions may change as the CI test matrix evolves.
 
-## Known limitations
+## Upgrading to Doctrine Spatial 7.0
 
-`longitude-one/doctrine-spatial` cannot currently persist SRIDs in MySQL or SQL Server. Internally, the extension uses Well-Known Text (WKT) to translate values to and from the
-database, but Doctrine’s persistence layer cannot pass a WKT value and an SRID together. Extended Well-Known Text (EWKT) addresses this limitation in PostGIS, but other database
-engines do not support it.
+Doctrine Spatial 7.0 takes public Spatial Types objects as inputs and hydrates immutable Spatial Types objects. Update entity properties, accessors, and constructors that used the
+PHP classes bundled with earlier releases. See the [migration guide](docs/Migration7.rst) for the mapping and value construction changes.
 
-You can work around this limitation by using the `ST_SetSRID` and `ST_SRID` spatial functions when needed. This allows SRIDs to be handled at the query level, even though they are
-not stored directly with the value.
+The current 7.0 development branch uses stable Spatial Types 1.0 and requires at least Spatial Encoder `1.0.0-RC.4` and Spatial Decoder `1.0.0-RC.3`.
+These codec versions support Spatial Core 2.
+
+| Database | SRID when omitted |
+| -------- | ----------------- |
+| MySQL | 0 |
+| MariaDB | 0 |
+| PostgreSQL/PostGIS | 0 for Geometry, 4326 for Geography |
+| SQL Server | 0 for Geometry, an explicit supported SRID required for Geography |
+
+Each engine preserves explicit SRIDs it accepts. Doctrine Spatial keeps the supplied coordinates and uses the database's native spatial behavior.
 
 ## Contributing
 

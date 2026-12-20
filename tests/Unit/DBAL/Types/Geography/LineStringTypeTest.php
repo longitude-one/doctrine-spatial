@@ -23,7 +23,7 @@ use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use LongitudeOne\Spatial\DBAL\Platform\MySql;
 use LongitudeOne\Spatial\DBAL\Platform\PostgreSql;
 use LongitudeOne\Spatial\DBAL\Types\Geography\LineStringType;
-use LongitudeOne\Spatial\PHP\Types\SpatialInterface;
+use LongitudeOne\SpatialCore\Enum\SpatialModelEnum;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
@@ -83,6 +83,6 @@ class LineStringTypeTest extends TestCase
      */
     public function testTypeFamily(): void
     {
-        static::assertSame(SpatialInterface::GEOGRAPHY, $this->type->getTypeFamily());
+        static::assertSame(SpatialModelEnum::GEOGRAPHY->value, $this->type->getTypeFamily());
     }
 }

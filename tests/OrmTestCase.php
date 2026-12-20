@@ -126,7 +126,6 @@ use LongitudeOne\Spatial\Tests\Fixtures\PolygonEntity;
 use LongitudeOne\Spatial\Tests\Fixtures\SpatialTypesGeometryEntity;
 use LongitudeOne\Spatial\Tests\Fixtures\SpatialTypesPointEntity;
 use LongitudeOne\Spatial\Tests\Fixtures\SqlServerSpatialEntity;
-use LongitudeOne\Spatial\Tests\Helper\MigratedSpatialComparator;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 
 // phpcs:disable Squiz.Commenting.FunctionCommentThrowTag.WrongNumber
@@ -301,7 +300,6 @@ abstract class OrmTestCase extends SpatialTestCase
             ));
         }
 
-        $this->registerSpatialComparator();
         $this->entityManager = $this->getEntityManager();
         $this->schemaTool = $this->getSchemaTool();
 
@@ -702,17 +700,5 @@ abstract class OrmTestCase extends SpatialTestCase
         $configuration->addCustomNumericFunction('ST_Within', StWithin::class);
         $configuration->addCustomNumericFunction('ST_X', StX::class);
         $configuration->addCustomNumericFunction('ST_Y', StY::class);
-    }
-
-    /**
-     * Compare legacy expectations with hydrated Spatial Types values on migrated platforms.
-     */
-    private function registerSpatialComparator(): void
-    {
-        if ($this->getPlatform() instanceof PostgreSQLPlatform || $this->getPlatform() instanceof SQLServerPlatform) {
-            $this->registerComparator(new MigratedSpatialComparator());
-        } elseif ($this->getPlatform() instanceof MariaDBPlatform) {
-            $this->registerComparator(new MigratedSpatialComparator(storeLegacySrid: false));
-        }
     }
 }

@@ -27,6 +27,7 @@ use LongitudeOne\Spatial\DBAL\Types\Geometry\PointType;
 use LongitudeOne\Spatial\Tests\Helper\PersistantGeometryHelperTrait;
 use LongitudeOne\Spatial\Tests\Helper\PersistantPolygonHelperTrait;
 use LongitudeOne\Spatial\Tests\PersistOrmTestCase;
+use LongitudeOne\SpatialTypes\Types\Dimension2\Geometry\PointImmutable as Point;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 
@@ -104,7 +105,7 @@ class WrappingTest extends PersistOrmTestCase
             'SELECT g FROM LongitudeOne\Spatial\Tests\Fixtures\GeometryEntity g WHERE g.geometry = :geometry'
         );
 
-        $query->setParameter('geometry', $this->createGeometryPoint('E', 5, 5), 'point');
+        $query->setParameter('geometry', new Point(5, 5), 'point');
         $query->processParameterValue('geometry');
 
         $result = $query->getSQL();

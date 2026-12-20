@@ -5,96 +5,13 @@ It is a good practice to use the most adapted column to store you geometric or g
 If your entity have only to store points, do not use a "geometry" type, but a "point" type.
 Use a geometry column only if your entity can store different types (points and lines as example)
 
-Example1: Entity with a spatial point
--------------------------------------
-
-Below, you will find an example to declare an entity with a ``point``. Before you need to declare the point type as
-described in the :doc:`configuration section <./Configuration>`.
-
-.. code-block:: php
-
-    <?php
-
-    // We declare the class of the type we want to use.
-    use LongitudeOne\Spatial\PHP\Types\Geometry\Point;
-    // We declare the Mapping as usual
-    use Doctrine\ORM\Mapping as ORM;
-
-    /**
-     * Point entity example.
-     *
-     * As you can see we do not change anything in Entity and Table annotations. Feel free to use them as usual.
-     *
-     * @ORM\Entity
-     * @ORM\Table
-     */
-    class PointEntity
-    {
-        /**
-         * @var int The usual Doctrine Identifier
-         *
-         *  As you can see we do not change anything in Entity and Table annotations. Feel free to use it as usual.
-         *
-         * @ORM\Id
-         * @ORM\GeneratedValue(strategy="AUTO")
-         * @ORM\Column(type="integer")
-         */
-        protected $id;
-
-        /**
-         * @var Point
-         *
-         * As you can see we declare a point property of type point.
-         * point shall be declared in the doctrine.yaml as a custom type.
-         * Feel free to use options as usual. As example, I declared that point is not nullable. But you can
-         * set it to nullable=true if you want.
-         *
-         * @ORM\Column(type="point", nullable=false)
-         */
-        protected $point;
-
-        /**
-         * Get id.
-         * This is the usual Id getter.
-         *
-         * @return int
-         */
-        public function getId()
-        {
-            return $this->id;
-        }
-
-        /**
-         * Get point.
-         * This is a standard getter.
-         *
-         * @return Point
-         */
-        public function getPoint(): Point
-        {
-            return $this->point;
-        }
-
-        /**
-         * Set point.
-         * This is a fluent setter.
-         *
-         * @param Point $point point to set
-         *
-         * @return self
-         */
-        public function setPoint(Point $point): self
-        {
-            $this->point = $point;
-
-            return $this;
-        }
-    }
+For a mapped point entity and its PHP value, see :doc:`Migration7`.
+The DBAL types must be registered as described in :doc:`Configuration`.
 
 MySQL XY values and SRIDs
 -------------------------
 
-With Spatial Types 1.0.0-RC, the existing MySQL mappings support the
+The MySQL mappings support the
 following XY values:
 
 .. list-table::
@@ -111,7 +28,7 @@ following XY values:
      - ``geography``
    * - GeometryCollection, including nested collections
      - ``geometry``
-     - Unavailable in Spatial Types 1.0.0-RC
+     - Unavailable through this mapping
 
 Use ``persist()`` and ``flush()`` to insert a value. To update it, assign a new
 object and call ``flush()``. MySQL stores the supplied coordinates and SRID.
@@ -128,13 +45,8 @@ Spatial Decoder hydrates an immutable value in the mapped PHP family.
 This extends the point SRID fix tracked in
 `issue #17 <https://github.com/longitude-one/doctrine-spatial/issues/17>`_.
 
-Omitting the SRID on a Spatial Types value stores MySQL SRID 0.
-When a legacy Doctrine Spatial class exists for the mapped family and type,
-Doctrine hydrates that class and its ``getSrid()`` returns ``null``.
-Other SRID 0 values, such as a GeometryCollection, hydrate as immutable
-Spatial Types values with SRID 0. For a property that must always reload as
-a Spatial Types object, use an explicit nonzero SRID or accommodate both
-PHP representations in the property type.
+Omitting the SRID stores MySQL SRID 0. Doctrine hydrates those rows with
+immutable Spatial Types values whose SRID is 0.
 
 An empty GeometryCollection is supported. Writes with other empty
 geometry types, XYZ, XYM, XYZM, and types outside the table fail during
@@ -154,8 +66,7 @@ collections. MariaDB preserves coordinate values and their X/Y order for
 geographic and projected SRIDs. An explicit SRID is written to the column and
 restored when Doctrine reloads it, including on rows inserted directly in SQL.
 A Spatial Types value with the default SRID or an explicit SRID of 0 stores
-and reloads 0. Existing writes with legacy Doctrine Spatial objects still
-store SRID 0.
+and reloads 0.
 
 On writes, ``MariaDbEncoderStrategy`` produces MariaDB's SRID-prefixed bytes.
 Doctrine binds their hexadecimal representation as a string and applies
@@ -168,9 +79,6 @@ string through PDO MySQL. Doctrine converts the hex back to bytes for
 Nullable columns accept SQL NULL on insert and update and hydrate it as
 ``null``. Empty GeometryCollections are supported. Other empty types,
 XYZ, XYM, XYZM, and types outside the supported list fail during conversion.
-
-The integration was tested with Spatial Types 1.0.0-RC.1, Spatial Encoder
-1.0.0-RC.2, and Spatial Decoder 1.0.0-RC.1 on MariaDB 10.11.20 and 12.3.2.
 
 PostgreSQL/PostGIS values and SRIDs
 -----------------------------------
@@ -186,9 +94,6 @@ An explicit SRID is preserved. With the default SRID, Geometry is stored and
 reloaded with SRID 0 and Geography with SRID 4326. These defaults leave the
 object passed to Doctrine intact. Nullable columns hydrate SQL NULL as
 ``null``.
-
-The integration was tested with Spatial Types 1.0.0-RC.1, Spatial Encoder
-1.0.0-RC.1, and Spatial Decoder 1.0.0-RC.0.
 
 SQL Server values and SRIDs
 ---------------------------
@@ -210,8 +115,7 @@ Migration
 ~~~~~~~~~
 
 * Update entity properties, accessors and constructors to accept immutable
-  Spatial Types objects on reload. Legacy XY objects still work as inputs
-  under the same SRID rules. Replace a value to update its coordinates or
+  Spatial Types objects on reload. Replace a value to update its coordinates or
   SRID, then call ``flush()``. A nullable field accepts and returns PHP ``null``.
 * The generic ``geometry`` and ``geography`` column declarations are unchanged.
   Earlier versions could declare ``geopoint``, ``geolinestring`` and

@@ -23,8 +23,7 @@ use Doctrine\ORM\Mapping\Entity;
 use Doctrine\ORM\Mapping\GeneratedValue;
 use Doctrine\ORM\Mapping\Id;
 use Doctrine\ORM\Mapping\Table;
-use LongitudeOne\Spatial\PHP\Types\Geometry\MultiPolygon;
-use LongitudeOne\SpatialTypes\Interfaces\MultiPolygonInterface as SpatialTypesValue;
+use LongitudeOne\SpatialTypes\Interfaces\MultiPolygonInterface;
 
 /**
  * Multi Polygon entity.
@@ -44,7 +43,7 @@ class MultiPolygonEntity implements SingleEntityInterface
     protected int $id;
 
     #[Column(type: 'multipolygon', nullable: true)]
-    protected MultiPolygon|SpatialTypesValue $multiPolygon;
+    protected MultiPolygonInterface $multiPolygon;
 
     /**
      * Get id.
@@ -57,7 +56,7 @@ class MultiPolygonEntity implements SingleEntityInterface
     /**
      * Get multipolygon.
      */
-    public function getMultiPolygon(): MultiPolygon|SpatialTypesValue
+    public function getMultiPolygon(): MultiPolygonInterface
     {
         return $this->multiPolygon;
     }
@@ -65,9 +64,9 @@ class MultiPolygonEntity implements SingleEntityInterface
     /**
      * Set multipolygon.
      *
-     * @param MultiPolygon $multiPolygon multipolygon to set
+     * @param MultiPolygonInterface $multiPolygon multipolygon to set
      */
-    public function setMultiPolygon(MultiPolygon $multiPolygon): self
+    public function setMultiPolygon(MultiPolygonInterface $multiPolygon): self
     {
         $this->multiPolygon = $multiPolygon;
 

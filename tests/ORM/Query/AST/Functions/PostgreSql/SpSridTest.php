@@ -94,7 +94,7 @@ class SpSridTest extends PersistOrmTestCase
     #[Group('geometry')]
     public function testFunctionWithGeometry(): void
     {
-        $this->createAndPersistGeometricPoint('A', '1', '1', 2154);
+        $this->createAndPersistGeometricPoint('1', '1', 2154);
 
         $query = $this->getEntityManager()->createQuery(
             'SELECT PgSQL_SRID(g.point) FROM LongitudeOne\Spatial\Tests\Fixtures\PointEntity g'

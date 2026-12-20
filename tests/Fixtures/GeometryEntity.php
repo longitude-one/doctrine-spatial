@@ -23,8 +23,7 @@ use Doctrine\ORM\Mapping\Entity;
 use Doctrine\ORM\Mapping\GeneratedValue;
 use Doctrine\ORM\Mapping\Id;
 use Doctrine\ORM\Mapping\Table;
-use LongitudeOne\Spatial\PHP\Types\Geometry\GeometryInterface;
-use LongitudeOne\SpatialTypes\Interfaces\SpatialInterface as SpatialTypesValue;
+use LongitudeOne\SpatialTypes\Interfaces\SpatialInterface;
 
 /**
  * Geometry entity.
@@ -39,7 +38,7 @@ use LongitudeOne\SpatialTypes\Interfaces\SpatialInterface as SpatialTypesValue;
 class GeometryEntity implements SingleEntityInterface
 {
     #[Column(type: 'geometry', nullable: true)]
-    protected GeometryInterface|SpatialTypesValue $geometry;
+    protected SpatialInterface $geometry;
 
     #[Id]
     #[GeneratedValue(strategy: 'AUTO')]
@@ -49,7 +48,7 @@ class GeometryEntity implements SingleEntityInterface
     /**
      * Get geometry.
      */
-    public function getGeometry(): GeometryInterface|SpatialTypesValue
+    public function getGeometry(): SpatialInterface
     {
         return $this->geometry;
     }
@@ -65,9 +64,9 @@ class GeometryEntity implements SingleEntityInterface
     /**
      * Set geometry.
      *
-     * @param GeometryInterface $geometry geometry to set
+     * @param SpatialInterface $geometry geometry to set
      */
-    public function setGeometry(GeometryInterface $geometry): self
+    public function setGeometry(SpatialInterface $geometry): self
     {
         $this->geometry = $geometry;
 
