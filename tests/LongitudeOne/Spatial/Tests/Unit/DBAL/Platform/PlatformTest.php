@@ -197,10 +197,10 @@ class PlatformTest extends TestCase
         $platform = new PostgreSql();
         $geometryType = new GeometryPointType();
 
-        static::assertSame('1 2', (string) $platform->convertStringToPhpValue($geometryType, 'POINT(1 2)'));
+        static::assertSame([1.5, 2.5], $platform->convertStringToPhpValue($geometryType, 'POINT(1.5 2.5)')->toArray());
         static::assertSame(['point'], $platform->getMappedDatabaseTypes($geometryType));
         static::assertSame(['geography(point)'], $platform->getMappedDatabaseTypes(new GeographyPointType()));
-        static::assertSame('1 2,3 4', (string) $platform->convertStringToPhpValue(new LineStringType(), 'LINESTRING(1 2, 3 4)'));
+        static::assertSame([[1.5, 2.5], [3, 4]], $platform->convertStringToPhpValue(new LineStringType(), 'LINESTRING(1.5 2.5, 3 4)')->toArray());
 
         $binaryPoint = pack('CVee', 1, 1, 1.0, 2.0);
         $resource = fopen('php://memory', 'r+b');

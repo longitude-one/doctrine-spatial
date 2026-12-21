@@ -190,7 +190,7 @@ abstract class AbstractGeometry implements \JsonSerializable, SpatialInterface
     /**
      * Validate a geometric point or an array of geometric points.
      *
-     * @param (float|int)[]|PointInterface $point the geometric point(s) to validate
+     * @param (float|int|numeric-string)[]|PointInterface $point the geometric point(s) to validate
      *
      * @return (float|int)[]
      *
@@ -203,7 +203,10 @@ abstract class AbstractGeometry implements \JsonSerializable, SpatialInterface
         }
 
         if (is_array($point) && 2 == count($point) && is_numeric($point[0]) && is_numeric($point[1])) {
-            return array_values($point);
+            return array_map(
+                static fn ($coordinate) => is_string($coordinate) ? $coordinate + 0 : $coordinate,
+                array_values($point)
+            );
         }
 
         throw new InvalidValueException(sprintf(
