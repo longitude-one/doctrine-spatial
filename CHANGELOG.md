@@ -4,6 +4,13 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [6.0.2](https://github.com/longitude-one/doctrine-spatial/compare/6.0.1...6.0.2) (2026-12-21)
+
+### 🐛 Bug Fixes
+
+* keep toArray() coordinates numeric for numeric-string input ([fdbef3b](https://github.com/longitude-one/doctrine-spatial/commit/fdbef3b5b8310f8ca00300eae4cd33cc0ece00c2))
+* preserve negative zero in geometry coordinates ([9b0d776](https://github.com/longitude-one/doctrine-spatial/commit/9b0d7761f341b954f78199146cf3dc91ea01cc06))
+
 ## [6.0.1](https://github.com/longitude-one/doctrine-spatial/compare/6.0.0...6.0.1) (2026-12-20)
 
 ### 🐛 Bug Fixes
