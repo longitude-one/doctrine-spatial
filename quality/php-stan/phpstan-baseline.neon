@@ -37,13 +37,13 @@ parameters:
 			path: ../../lib/LongitudeOne/Spatial/PHP/Types/AbstractGeometry.php
 
 		-
-			message: '#^Call to function is_array\(\) with array\<float\|int\> will always evaluate to true\.$#'
+			message: '#^Call to function is_array\(\) with array\<float\|int\|numeric\-string\> will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1
 			path: ../../lib/LongitudeOne/Spatial/PHP/Types/AbstractGeometry.php
 
 		-
-			message: '#^Call to function is_numeric\(\) with float\|int will always evaluate to true\.$#'
+			message: '#^Call to function is_numeric\(\) with float\|int\|numeric\-string will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 2
 			path: ../../lib/LongitudeOne/Spatial/PHP/Types/AbstractGeometry.php
@@ -55,7 +55,7 @@ parameters:
 			path: ../../lib/LongitudeOne/Spatial/PHP/Types/AbstractGeometry.php
 
 		-
-			message: '#^Call to function is_object\(\) with array\<float\|int\> will always evaluate to false\.$#'
+			message: '#^Call to function is_object\(\) with array\<float\|int\|numeric\-string\> will always evaluate to false\.$#'
 			identifier: function.impossibleType
 			count: 1
 			path: ../../lib/LongitudeOne/Spatial/PHP/Types/AbstractGeometry.php

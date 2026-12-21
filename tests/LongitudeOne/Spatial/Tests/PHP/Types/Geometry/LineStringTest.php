@@ -215,4 +215,15 @@ class LineStringTest extends TestCase
         static::assertCount(3, $lineString->getPoints());
         static::assertEquals($expected, $lineString->toArray());
     }
+
+    /**
+     * Test that a negative zero coordinate retains its sign.
+     */
+    public function testLineStringPreservesNegativeZeroCoordinate(): void
+    {
+        $lineString = new LineString([[-0.0, 1.0], [2, 3]]);
+        $coordinate = $lineString->toArray()[0][0];
+
+        static::assertSame(-INF, fdiv(1.0, $coordinate));
+    }
 }
