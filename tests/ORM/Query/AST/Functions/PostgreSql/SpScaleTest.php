@@ -130,7 +130,7 @@ class SpScaleTest extends PersistOrmTestCase
         $angularLineString = $this->persistAngularLineString();
 
         $query = $this->getEntityManager()->createQuery(
-            'SELECT l, ST_AsText(PgSQL_Scale(l.lineString, :x, :y)) FROM LongitudeOne\Spatial\Tests\Fixtures\LineStringEntity l'
+            'SELECT l, ST_AsText(PgSQL_Scale(l.lineString, :x, :y)) FROM LongitudeOne\Spatial\Tests\Fixtures\LineStringEntity l INDEX BY l.id'
         );
         $query->setParameter('x', 2);
         $query->setParameter('y', 4);
@@ -138,11 +138,13 @@ class SpScaleTest extends PersistOrmTestCase
 
         static::assertIsArray($result);
         static::assertCount(2, $result);
-        static::assertIsArray($result[0]);
-        static::assertIsArray($result[1]);
-        static::assertEquals($straightLineString, $result[0][0]);
-        static::assertSame('LINESTRING(0 0,4 8,10 20)', $result[0][1]);
-        static::assertEquals($angularLineString, $result[1][0]);
-        static::assertEquals('LINESTRING(6 12,8 60,10 88)', $result[1][1]);
+        $straightLineStringRow = $result[$straightLineString->getId()];
+        static::assertIsArray($straightLineStringRow);
+        $angularLineStringRow = $result[$angularLineString->getId()];
+        static::assertIsArray($angularLineStringRow);
+        static::assertEquals($straightLineString, $straightLineStringRow[0]);
+        static::assertSame('LINESTRING(0 0,4 8,10 20)', $straightLineStringRow[1]);
+        static::assertEquals($angularLineString, $angularLineStringRow[0]);
+        static::assertEquals('LINESTRING(6 12,8 60,10 88)', $angularLineStringRow[1]);
     }
 }

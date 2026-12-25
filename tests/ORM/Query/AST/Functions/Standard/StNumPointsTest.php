@@ -69,21 +69,24 @@ class StNumPointsTest extends PersistOrmTestCase
         $this->getEntityManager()->clear();
 
         $query = $this->getEntityManager()->createQuery(
-            'SELECT l, ST_NumPoints(l.lineString) FROM LongitudeOne\Spatial\Tests\Fixtures\LineStringEntity l'
+            'SELECT l, ST_NumPoints(l.lineString) FROM LongitudeOne\Spatial\Tests\Fixtures\LineStringEntity l INDEX BY l.id'
         );
         $result = $query->getResult();
 
         static::assertIsArray($result);
         static::assertCount(3, $result);
-        static::assertIsArray($result[0]);
-        static::assertIsArray($result[1]);
-        static::assertIsArray($result[2]);
-        static::assertEquals($straightLineString, $result[0][0]);
-        static::assertEquals(3, $result[0][1]);
-        static::assertEquals($angularLineString, $result[1][0]);
-        static::assertEquals(3, $result[1][1]);
-        static::assertEquals($ringLineString, $result[2][0]);
-        static::assertEquals(5, $result[2][1]);
+        $straightLineStringRow = $result[$straightLineString->getId()];
+        static::assertIsArray($straightLineStringRow);
+        $angularLineStringRow = $result[$angularLineString->getId()];
+        static::assertIsArray($angularLineStringRow);
+        $ringLineStringRow = $result[$ringLineString->getId()];
+        static::assertIsArray($ringLineStringRow);
+        static::assertEquals($straightLineString, $straightLineStringRow[0]);
+        static::assertEquals(3, $straightLineStringRow[1]);
+        static::assertEquals($angularLineString, $angularLineStringRow[0]);
+        static::assertEquals(3, $angularLineStringRow[1]);
+        static::assertEquals($ringLineString, $ringLineStringRow[0]);
+        static::assertEquals(5, $ringLineStringRow[1]);
     }
 
     /**

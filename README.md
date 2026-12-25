@@ -108,7 +108,7 @@ Each engine preserves explicit SRIDs it accepts. Doctrine Spatial keeps the supp
 
 ## Contributing
 
-Contributions, bug reports, and documentation improvements are welcome. Please refer to the documentation for the development workflow and test commands.
+Contributions, bug reports, and documentation improvements are welcome. See the [contribution guide](CONTRIBUTING.md) for the development workflow, commit conventions, and test commands.
 
 ## Branch strategy
 

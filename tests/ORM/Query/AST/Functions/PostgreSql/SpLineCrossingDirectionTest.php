@@ -90,7 +90,7 @@ class SpLineCrossingDirectionTest extends PersistOrmTestCase
         $this->getEntityManager()->clear();
 
         $query = $this->getEntityManager()->createQuery(
-            'SELECT l, PgSql_LineCrossingDirection(l.lineString, ST_GeomFromText(:p1)) FROM LongitudeOne\Spatial\Tests\Fixtures\LineStringEntity l'
+            'SELECT l, PgSql_LineCrossingDirection(l.lineString, ST_GeomFromText(:p1)) FROM LongitudeOne\Spatial\Tests\Fixtures\LineStringEntity l INDEX BY l.id'
         );
 
         $query->setParameter('p1', 'LINESTRING(12 6,5 11,8 12,5 15)', 'string');
@@ -99,14 +99,17 @@ class SpLineCrossingDirectionTest extends PersistOrmTestCase
 
         static::assertIsArray($result);
         static::assertCount(3, $result);
-        static::assertIsArray($result[0]);
-        static::assertIsArray($result[1]);
-        static::assertIsArray($result[2]);
-        static::assertEquals($lineStringX, $result[0][0]);
-        static::assertEquals(2, $result[0][1]);
-        static::assertEquals($lineStringY, $result[1][0]);
-        static::assertEquals(1, $result[1][1]);
-        static::assertEquals($lineStringZ, $result[2][0]);
-        static::assertEquals(-1, $result[2][1]);
+        $lineStringXRow = $result[$lineStringX->getId()];
+        static::assertIsArray($lineStringXRow);
+        $lineStringYRow = $result[$lineStringY->getId()];
+        static::assertIsArray($lineStringYRow);
+        $lineStringZRow = $result[$lineStringZ->getId()];
+        static::assertIsArray($lineStringZRow);
+        static::assertEquals($lineStringX, $lineStringXRow[0]);
+        static::assertEquals(2, $lineStringXRow[1]);
+        static::assertEquals($lineStringY, $lineStringYRow[0]);
+        static::assertEquals(1, $lineStringYRow[1]);
+        static::assertEquals($lineStringZ, $lineStringZRow[0]);
+        static::assertEquals(-1, $lineStringZRow[1]);
     }
 }

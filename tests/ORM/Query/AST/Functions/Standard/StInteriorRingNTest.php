@@ -69,22 +69,25 @@ class StInteriorRingNTest extends PersistOrmTestCase
         $this->getEntityManager()->clear();
 
         $query = $this->getEntityManager()->createQuery(
-            'SELECT p, ST_AsText(ST_InteriorRingN(p.polygon, :p)) FROM LongitudeOne\Spatial\Tests\Fixtures\PolygonEntity p'
+            'SELECT p, ST_AsText(ST_InteriorRingN(p.polygon, :p)) FROM LongitudeOne\Spatial\Tests\Fixtures\PolygonEntity p INDEX BY p.id'
         );
         $query->setParameter('p', 1);
         $result = $query->getResult();
 
         static::assertIsArray($result);
         static::assertCount(3, $result);
-        static::assertIsArray($result[0]);
-        static::assertIsArray($result[1]);
-        static::assertIsArray($result[2]);
-        static::assertEquals($bigPolygon, $result[0][0]);
-        static::assertNull($result[0][1]);
-        static::assertEquals($smallPolygon, $result[1][0]);
-        static::assertNull($result[1][1]);
-        static::assertEquals($holeyPolygon, $result[2][0]);
-        static::assertIsString($result[2][1]);
-        static::assertStringStartsWith('LINESTRING', $result[2][1]);
+        $bigPolygonRow = $result[$bigPolygon->getId()];
+        static::assertIsArray($bigPolygonRow);
+        $smallPolygonRow = $result[$smallPolygon->getId()];
+        static::assertIsArray($smallPolygonRow);
+        $holeyPolygonRow = $result[$holeyPolygon->getId()];
+        static::assertIsArray($holeyPolygonRow);
+        static::assertEquals($bigPolygon, $bigPolygonRow[0]);
+        static::assertNull($bigPolygonRow[1]);
+        static::assertEquals($smallPolygon, $smallPolygonRow[0]);
+        static::assertNull($smallPolygonRow[1]);
+        static::assertEquals($holeyPolygon, $holeyPolygonRow[0]);
+        static::assertIsString($holeyPolygonRow[1]);
+        static::assertStringStartsWith('LINESTRING', $holeyPolygonRow[1]);
     }
 }

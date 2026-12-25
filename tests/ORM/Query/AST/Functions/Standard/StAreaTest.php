@@ -86,26 +86,30 @@ class StAreaTest extends PersistOrmTestCase
     #[Group('geometry')]
     public function testFunctionInSelect(): void
     {
-        $this->persistBigPolygon();
-        $this->persistHoleyPolygon();
-        $this->persistPolygonW();
-        $this->persistSmallPolygon();
+        $bigPolygon = $this->persistBigPolygon();
+        $holeyPolygon = $this->persistHoleyPolygon();
+        $polygonW = $this->persistPolygonW();
+        $smallPolygon = $this->persistSmallPolygon();
         $this->getEntityManager()->flush();
         $this->getEntityManager()->clear();
 
         $query = $this->getEntityManager()->createQuery(
-            'SELECT ST_Area(p.polygon) FROM LongitudeOne\Spatial\Tests\Fixtures\PolygonEntity p'
+            'SELECT ST_Area(p.polygon), p.id AS fixtureId FROM LongitudeOne\Spatial\Tests\Fixtures\PolygonEntity p INDEX BY p.id'
         );
         $result = $query->getResult();
 
         static::assertIsArray($result);
-        static::assertIsArray($result[0]);
-        static::assertIsArray($result[1]);
-        static::assertIsArray($result[2]);
-        static::assertIsArray($result[3]);
-        static::assertEquals(100, $result[0][1]);
-        static::assertEquals(96, $result[1][1]);
-        static::assertEquals(110, $result[2][1]);
-        static::assertEquals(4, $result[3][1]);
+        $bigPolygonRow = $result[$bigPolygon->getId()];
+        static::assertIsArray($bigPolygonRow);
+        $holeyPolygonRow = $result[$holeyPolygon->getId()];
+        static::assertIsArray($holeyPolygonRow);
+        $polygonWRow = $result[$polygonW->getId()];
+        static::assertIsArray($polygonWRow);
+        $smallPolygonRow = $result[$smallPolygon->getId()];
+        static::assertIsArray($smallPolygonRow);
+        static::assertEquals(100, $bigPolygonRow[1]);
+        static::assertEquals(96, $holeyPolygonRow[1]);
+        static::assertEquals(110, $polygonWRow[1]);
+        static::assertEquals(4, $smallPolygonRow[1]);
     }
 }

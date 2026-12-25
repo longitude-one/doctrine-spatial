@@ -69,7 +69,7 @@ class StDifferenceTest extends PersistOrmTestCase
         $this->getEntityManager()->clear();
 
         $query = $this->getEntityManager()->createQuery(
-            'SELECT l, ST_AsText(ST_Difference(ST_GeomFromText(:p, 0), l.lineString)) FROM LongitudeOne\Spatial\Tests\Fixtures\LineStringEntity l'
+            'SELECT l, ST_AsText(ST_Difference(ST_GeomFromText(:p, 0), l.lineString)) FROM LongitudeOne\Spatial\Tests\Fixtures\LineStringEntity l INDEX BY l.id'
         );
 
         $query->setParameter('p', 'LINESTRING(0 0, 12 12)', 'string');
@@ -78,18 +78,21 @@ class StDifferenceTest extends PersistOrmTestCase
 
         static::assertIsArray($result);
         static::assertCount(3, $result);
-        static::assertIsArray($result[0]);
-        static::assertIsArray($result[1]);
-        static::assertIsArray($result[2]);
-        static::assertEquals($lineStringA, $result[0][0]);
-        static::assertIsString($result[0][1]);
-        static::assertStringContainsString('LINESTRING', $result[0][1]);
-        static::assertEquals($lineStringB, $result[1][0]);
-        static::assertIsString($result[1][1]);
-        static::assertStringContainsString('LINESTRING', $result[1][1]);
-        static::assertEquals($lineStringC, $result[2][0]);
-        static::assertIsString($result[2][1]);
-        static::assertStringContainsString('LINESTRING', $result[2][1]);
+        $lineStringARow = $result[$lineStringA->getId()];
+        static::assertIsArray($lineStringARow);
+        $lineStringBRow = $result[$lineStringB->getId()];
+        static::assertIsArray($lineStringBRow);
+        $lineStringCRow = $result[$lineStringC->getId()];
+        static::assertIsArray($lineStringCRow);
+        static::assertEquals($lineStringA, $lineStringARow[0]);
+        static::assertIsString($lineStringARow[1]);
+        static::assertStringContainsString('LINESTRING', $lineStringARow[1]);
+        static::assertEquals($lineStringB, $lineStringBRow[0]);
+        static::assertIsString($lineStringBRow[1]);
+        static::assertStringContainsString('LINESTRING', $lineStringBRow[1]);
+        static::assertEquals($lineStringC, $lineStringCRow[0]);
+        static::assertIsString($lineStringCRow[1]);
+        static::assertStringContainsString('LINESTRING', $lineStringCRow[1]);
     }
 
     /**
@@ -115,15 +118,15 @@ class StDifferenceTest extends PersistOrmTestCase
         static::assertIsArray($result);
         if ($this->getPlatform() instanceof MariaDBPlatform) {
             static::assertCount(3, $result);
-            static::assertEquals($lineStringA, $result[0]);
-            static::assertEquals($lineStringB, $result[1]);
-            static::assertEquals($lineStringC, $result[2]);
+            static::assertContainsEquals($lineStringA, $result);
+            static::assertContainsEquals($lineStringB, $result);
+            static::assertContainsEquals($lineStringC, $result);
 
             return;
         }
 
         static::assertCount(2, $result);
-        static::assertEquals($lineStringB, $result[0]);
-        static::assertEquals($lineStringC, $result[1]);
+        static::assertContainsEquals($lineStringB, $result);
+        static::assertContainsEquals($lineStringC, $result);
     }
 }

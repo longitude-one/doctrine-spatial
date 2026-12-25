@@ -64,21 +64,24 @@ class SpAzimuthTest extends PersistOrmTestCase
         $this->getEntityManager()->clear();
 
         $query = $this->getEntityManager()->createQuery(
-            'SELECT p, PgSql_Azimuth(p.point, ST_GeomFromText(:p)) FROM LongitudeOne\Spatial\Tests\Fixtures\PointEntity p'
+            'SELECT p, PgSql_Azimuth(p.point, ST_GeomFromText(:p)) FROM LongitudeOne\Spatial\Tests\Fixtures\PointEntity p INDEX BY p.id'
         );
         $query->setParameter('p', 'POINT(0 5)');
         $result = $query->getResult();
 
         static::assertIsArray($result);
         static::assertCount(3, $result);
-        static::assertIsArray($result[0]);
-        static::assertIsArray($result[1]);
-        static::assertIsArray($result[2]);
-        static::assertEquals($pointA, $result[0][0]);
-        static::assertEqualsWithDelta(5.96143475278294, $result[0][1], 0.000000000001);
-        static::assertEquals($pointO, $result[1][0]);
-        static::assertEquals(0, $result[1][1]);
-        static::assertEquals($pointE, $result[2][0]);
-        static::assertEquals(4.71238898038469, $result[2][1]);
+        $pointARow = $result[$pointA->getId()];
+        static::assertIsArray($pointARow);
+        $pointORow = $result[$pointO->getId()];
+        static::assertIsArray($pointORow);
+        $pointERow = $result[$pointE->getId()];
+        static::assertIsArray($pointERow);
+        static::assertEquals($pointA, $pointARow[0]);
+        static::assertEqualsWithDelta(5.96143475278294, $pointARow[1], 0.000000000001);
+        static::assertEquals($pointO, $pointORow[0]);
+        static::assertEquals(0, $pointORow[1]);
+        static::assertEquals($pointE, $pointERow[0]);
+        static::assertEquals(4.71238898038469, $pointERow[1]);
     }
 }

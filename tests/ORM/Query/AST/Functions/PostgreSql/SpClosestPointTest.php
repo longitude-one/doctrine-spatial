@@ -68,22 +68,25 @@ class SpClosestPointTest extends PersistOrmTestCase
         $this->getEntityManager()->clear();
 
         $query = $this->getEntityManager()->createQuery(
-            'SELECT l, ST_AsText(PgSql_ClosestPoint(l.lineString, ST_GeomFromText(:p))) FROM LongitudeOne\Spatial\Tests\Fixtures\LineStringEntity l'
+            'SELECT l, ST_AsText(PgSql_ClosestPoint(l.lineString, ST_GeomFromText(:p))) FROM LongitudeOne\Spatial\Tests\Fixtures\LineStringEntity l INDEX BY l.id'
         );
         $query->setParameter('p', 'POINT(4 3)');
         $result = $query->getResult();
 
         static::assertIsArray($result);
         static::assertCount(3, $result);
-        static::assertIsArray($result[0]);
-        static::assertIsArray($result[1]);
-        static::assertIsArray($result[2]);
-        static::assertEquals($straight, $result[0][0]);
-        static::assertSame('POINT(3.5 3.5)', $result[0][1]);
-        static::assertEquals($lineC, $result[1][0]);
-        static::assertSame('POINT(4.5 2.5)', $result[1][1]);
-        static::assertEquals($ring, $result[2][0]);
-        static::assertSame('POINT(1 1)', $result[2][1]);
+        $straightRow = $result[$straight->getId()];
+        static::assertIsArray($straightRow);
+        $lineCRow = $result[$lineC->getId()];
+        static::assertIsArray($lineCRow);
+        $ringRow = $result[$ring->getId()];
+        static::assertIsArray($ringRow);
+        static::assertEquals($straight, $straightRow[0]);
+        static::assertSame('POINT(3.5 3.5)', $straightRow[1]);
+        static::assertEquals($lineC, $lineCRow[0]);
+        static::assertSame('POINT(4.5 2.5)', $lineCRow[1]);
+        static::assertEquals($ring, $ringRow[0]);
+        static::assertSame('POINT(1 1)', $ringRow[1]);
     }
 
     /**
@@ -98,7 +101,7 @@ class SpClosestPointTest extends PersistOrmTestCase
         $this->getEntityManager()->clear();
 
         $query = $this->getEntityManager()->createQuery(
-            'SELECT p, ST_AsText(PgSql_ClosestPoint(p.polygon, ST_GeomFromText(:p1))) FROM LongitudeOne\Spatial\Tests\Fixtures\PolygonEntity p'
+            'SELECT p, ST_AsText(PgSql_ClosestPoint(p.polygon, ST_GeomFromText(:p1))) FROM LongitudeOne\Spatial\Tests\Fixtures\PolygonEntity p INDEX BY p.id'
         );
 
         $query->setParameter('p1', 'POINT(2 2)', 'string');
@@ -107,11 +110,13 @@ class SpClosestPointTest extends PersistOrmTestCase
 
         static::assertIsArray($result);
         static::assertCount(2, $result);
-        static::assertIsArray($result[0]);
-        static::assertIsArray($result[1]);
-        static::assertEquals($bigPolygon, $result[0][0]);
-        static::assertEquals('POINT(2 2)', $result[0][1]);
-        static::assertEquals($smallPolygon, $result[1][0]);
-        static::assertEquals('POINT(5 5)', $result[1][1]);
+        $bigPolygonRow = $result[$bigPolygon->getId()];
+        static::assertIsArray($bigPolygonRow);
+        $smallPolygonRow = $result[$smallPolygon->getId()];
+        static::assertIsArray($smallPolygonRow);
+        static::assertEquals($bigPolygon, $bigPolygonRow[0]);
+        static::assertEquals('POINT(2 2)', $bigPolygonRow[1]);
+        static::assertEquals($smallPolygon, $smallPolygonRow[0]);
+        static::assertEquals('POINT(5 5)', $smallPolygonRow[1]);
     }
 }

@@ -87,8 +87,8 @@ class SpMbrDisjointTest extends PersistOrmTestCase
 
         static::assertIsArray($result);
         static::assertCount(2, $result);
-        static::assertEquals($bigPolygon, $result[0]);
-        static::assertEquals($smallPolygon, $result[1]);
+        static::assertContainsEquals($bigPolygon, $result);
+        static::assertContainsEquals($smallPolygon, $result);
     }
 
     /**
@@ -104,7 +104,7 @@ class SpMbrDisjointTest extends PersistOrmTestCase
         $this->getEntityManager()->clear();
 
         $query = $this->getEntityManager()->createQuery(
-            'SELECT p, MariaDB_MBRDisjoint(p.polygon, ST_GeomFromText(:p1)) FROM LongitudeOne\Spatial\Tests\Fixtures\PolygonEntity p'
+            'SELECT p, MariaDB_MBRDisjoint(p.polygon, ST_GeomFromText(:p1)) FROM LongitudeOne\Spatial\Tests\Fixtures\PolygonEntity p INDEX BY p.id'
         );
 
         $query->setParameter('p1', 'POLYGON((5 5,5 7,7 7,7 5,5 5))', 'string');
@@ -113,14 +113,17 @@ class SpMbrDisjointTest extends PersistOrmTestCase
 
         static::assertIsArray($result);
         static::assertCount(3, $result);
-        static::assertIsArray($result[0]);
-        static::assertIsArray($result[1]);
-        static::assertIsArray($result[2]);
-        static::assertEquals($bigPolygon, $result[0][0]);
-        static::assertEquals(0, $result[0][1]);
-        static::assertEquals($smallPolygon, $result[1][0]);
-        static::assertEquals(0, $result[1][1]);
-        static::assertEquals($outerPolygon, $result[2][0]);
-        static::assertEquals(1, $result[2][1]);
+        $bigPolygonRow = $result[$bigPolygon->getId()];
+        static::assertIsArray($bigPolygonRow);
+        $smallPolygonRow = $result[$smallPolygon->getId()];
+        static::assertIsArray($smallPolygonRow);
+        $outerPolygonRow = $result[$outerPolygon->getId()];
+        static::assertIsArray($outerPolygonRow);
+        static::assertEquals($bigPolygon, $bigPolygonRow[0]);
+        static::assertEquals(0, $bigPolygonRow[1]);
+        static::assertEquals($smallPolygon, $smallPolygonRow[0]);
+        static::assertEquals(0, $smallPolygonRow[1]);
+        static::assertEquals($outerPolygon, $outerPolygonRow[0]);
+        static::assertEquals(1, $outerPolygonRow[1]);
     }
 }
