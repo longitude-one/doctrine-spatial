@@ -64,7 +64,7 @@ class SpLineInterpolatePointTest extends PersistOrmTestCase
         $this->getEntityManager()->clear();
 
         $query = $this->getEntityManager()->createQuery(
-            'SELECT l, ST_AsText(PgSql_LineInterpolatePoint(l.lineString, :p)) FROM LongitudeOne\Spatial\Tests\Fixtures\LineStringEntity l'
+            'SELECT l, ST_AsText(PgSql_LineInterpolatePoint(l.lineString, :p)) FROM LongitudeOne\Spatial\Tests\Fixtures\LineStringEntity l INDEX BY l.id'
         );
 
         $query->setParameter('p', 0.2);
@@ -73,14 +73,17 @@ class SpLineInterpolatePointTest extends PersistOrmTestCase
 
         static::assertIsArray($result);
         static::assertCount(3, $result);
-        static::assertIsArray($result[0]);
-        static::assertIsArray($result[1]);
-        static::assertIsArray($result[2]);
-        static::assertEquals($lineStringX, $result[0][0]);
-        static::assertEquals('POINT(7.2 13.6)', $result[0][1]);
-        static::assertEquals($lineStringY, $result[1][0]);
-        static::assertEquals('POINT(10.2 12)', $result[1][1]);
-        static::assertEquals($straightLineString, $result[2][0]);
-        static::assertEquals('POINT(1 1)', $result[2][1]);
+        $lineStringXRow = $result[$lineStringX->getId()];
+        static::assertIsArray($lineStringXRow);
+        $lineStringYRow = $result[$lineStringY->getId()];
+        static::assertIsArray($lineStringYRow);
+        $straightLineStringRow = $result[$straightLineString->getId()];
+        static::assertIsArray($straightLineStringRow);
+        static::assertEquals($lineStringX, $lineStringXRow[0]);
+        static::assertEquals('POINT(7.2 13.6)', $lineStringXRow[1]);
+        static::assertEquals($lineStringY, $lineStringYRow[0]);
+        static::assertEquals('POINT(10.2 12)', $lineStringYRow[1]);
+        static::assertEquals($straightLineString, $straightLineStringRow[0]);
+        static::assertEquals('POINT(1 1)', $straightLineStringRow[1]);
     }
 }

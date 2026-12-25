@@ -69,11 +69,11 @@ class StDistanceTest extends PersistOrmTestCase
         $this->getEntityManager()->flush();
         $this->getEntityManager()->clear();
 
-        $dql = 'SELECT g, ST_Distance(g.geography, ST_GeographyFromText(:p1, 4326)) FROM LongitudeOne\Spatial\Tests\Fixtures\GeographyEntity g';
+        $dql = 'SELECT g, ST_Distance(g.geography, ST_GeographyFromText(:p1, 4326)) FROM LongitudeOne\Spatial\Tests\Fixtures\GeographyEntity g INDEX BY g.id';
 
         if ($this->getPlatform() instanceof PostgreSQLPlatform) {
             // we do not use the srid, because we're testing ST_Distance, not ST_GeographyFromText
-            $dql = 'SELECT g, ST_Distance(g.geography, PgSql_GeographyFromText(:p1)) FROM LongitudeOne\Spatial\Tests\Fixtures\GeographyEntity g';
+            $dql = 'SELECT g, ST_Distance(g.geography, PgSql_GeographyFromText(:p1)) FROM LongitudeOne\Spatial\Tests\Fixtures\GeographyEntity g INDEX BY g.id';
         }
 
         $query = $this->getEntityManager()->createQuery($dql);
@@ -84,18 +84,21 @@ class StDistanceTest extends PersistOrmTestCase
 
         static::assertIsArray($result);
         static::assertCount(3, $result);
-        static::assertIsArray($result[0]);
-        static::assertIsArray($result[1]);
-        static::assertIsArray($result[2]);
-        static::assertEquals($newYork, $result[0][0]);
-        static::assertGreaterThan(1309000, $result[0][1]);
-        static::assertLessThan(1310000, $result[0][1]);
-        static::assertEquals($losAngeles, $result[1][0]);
-        static::assertGreaterThan(2680000, $result[1][1]);
-        static::assertLessThan(2690000, $result[1][1]);
-        static::assertEquals($dallas, $result[2][0]);
-        static::assertGreaterThan(1310000, $result[2][1]);
-        static::assertLessThan(1320000, $result[2][1]);
+        $newYorkRow = $result[$newYork->getId()];
+        static::assertIsArray($newYorkRow);
+        $losAngelesRow = $result[$losAngeles->getId()];
+        static::assertIsArray($losAngelesRow);
+        $dallasRow = $result[$dallas->getId()];
+        static::assertIsArray($dallasRow);
+        static::assertEquals($newYork, $newYorkRow[0]);
+        static::assertGreaterThan(1309000, $newYorkRow[1]);
+        static::assertLessThan(1310000, $newYorkRow[1]);
+        static::assertEquals($losAngeles, $losAngelesRow[0]);
+        static::assertGreaterThan(2680000, $losAngelesRow[1]);
+        static::assertLessThan(2690000, $losAngelesRow[1]);
+        static::assertEquals($dallas, $dallasRow[0]);
+        static::assertGreaterThan(1310000, $dallasRow[1]);
+        static::assertLessThan(1320000, $dallasRow[1]);
     }
 
     /**
@@ -110,10 +113,10 @@ class StDistanceTest extends PersistOrmTestCase
         $this->getEntityManager()->flush();
         $this->getEntityManager()->clear();
 
-        $dql = 'SELECT g, ST_Distance(g.geography, ST_GeographyFromText(:p1, 4326)) FROM LongitudeOne\Spatial\Tests\Fixtures\GeographyEntity g';
+        $dql = 'SELECT g, ST_Distance(g.geography, ST_GeographyFromText(:p1, 4326)) FROM LongitudeOne\Spatial\Tests\Fixtures\GeographyEntity g INDEX BY g.id';
         if ($this->getPlatform() instanceof PostgreSQLPlatform) {
             // we do not use the srid, because we're testing ST_Distance, not ST_GeographyFromText
-            $dql = 'SELECT g, ST_Distance(g.geography, PgSql_GeographyFromText(:p1)) FROM LongitudeOne\Spatial\Tests\Fixtures\GeographyEntity g';
+            $dql = 'SELECT g, ST_Distance(g.geography, PgSql_GeographyFromText(:p1)) FROM LongitudeOne\Spatial\Tests\Fixtures\GeographyEntity g INDEX BY g.id';
         }
         $query = $this->getEntityManager()->createQuery($dql);
 
@@ -123,15 +126,18 @@ class StDistanceTest extends PersistOrmTestCase
 
         static::assertIsArray($result);
         static::assertCount(3, $result);
-        static::assertIsArray($result[0]);
-        static::assertIsArray($result[1]);
-        static::assertIsArray($result[2]);
-        static::assertEquals($newYork, $result[0][0]);
-        static::assertIsNumeric($result[0][1]);
-        static::assertEquals($losAngeles, $result[1][0]);
-        static::assertIsNumeric($result[1][1]);
-        static::assertEquals($dallas, $result[2][0]);
-        static::assertIsNumeric($result[2][1]);
+        $newYorkRow = $result[$newYork->getId()];
+        static::assertIsArray($newYorkRow);
+        $losAngelesRow = $result[$losAngeles->getId()];
+        static::assertIsArray($losAngelesRow);
+        $dallasRow = $result[$dallas->getId()];
+        static::assertIsArray($dallasRow);
+        static::assertEquals($newYork, $newYorkRow[0]);
+        static::assertIsNumeric($newYorkRow[1]);
+        static::assertEquals($losAngeles, $losAngelesRow[0]);
+        static::assertIsNumeric($losAngelesRow[1]);
+        static::assertEquals($dallas, $dallasRow[0]);
+        static::assertIsNumeric($dallasRow[1]);
     }
 
     /**
@@ -146,10 +152,10 @@ class StDistanceTest extends PersistOrmTestCase
         $this->getEntityManager()->flush();
         $this->getEntityManager()->clear();
 
-        $dql = 'SELECT p, ST_Distance(p.point, ST_GeomFromText(:p1, 0)) FROM LongitudeOne\Spatial\Tests\Fixtures\PointEntity p';
+        $dql = 'SELECT p, ST_Distance(p.point, ST_GeomFromText(:p1, 0)) FROM LongitudeOne\Spatial\Tests\Fixtures\PointEntity p INDEX BY p.id';
         if ($this->getPlatform() instanceof PostgreSQLPlatform) {
             // we do not use the srid, because we're testing ST_Distance, not ST_GeomFromText
-            $dql = 'SELECT p, ST_Distance(p.point, ST_GeomFromText(:p1)) FROM LongitudeOne\Spatial\Tests\Fixtures\PointEntity p';
+            $dql = 'SELECT p, ST_Distance(p.point, ST_GeomFromText(:p1)) FROM LongitudeOne\Spatial\Tests\Fixtures\PointEntity p INDEX BY p.id';
         }
 
         $query = $this->getEntityManager()->createQuery($dql);
@@ -160,14 +166,17 @@ class StDistanceTest extends PersistOrmTestCase
 
         static::assertIsArray($result);
         static::assertCount(3, $result);
-        static::assertIsArray($result[0]);
-        static::assertIsArray($result[1]);
-        static::assertIsArray($result[2]);
-        static::assertEquals($newYork, $result[0][0]);
-        static::assertEqualsWithDelta(15.646934398128, $result[0][1], 0.000000000001);
-        static::assertEquals($losAngeles, $result[1][0]);
-        static::assertEqualsWithDelta(30.2188561049899, $result[1][1], 0.000000000001);
-        static::assertEquals($dallas, $result[2][0]);
-        static::assertEqualsWithDelta(12.6718564262953, $result[2][1], 0.000000000001);
+        $newYorkRow = $result[$newYork->getId()];
+        static::assertIsArray($newYorkRow);
+        $losAngelesRow = $result[$losAngeles->getId()];
+        static::assertIsArray($losAngelesRow);
+        $dallasRow = $result[$dallas->getId()];
+        static::assertIsArray($dallasRow);
+        static::assertEquals($newYork, $newYorkRow[0]);
+        static::assertEqualsWithDelta(15.646934398128, $newYorkRow[1], 0.000000000001);
+        static::assertEquals($losAngeles, $losAngelesRow[0]);
+        static::assertEqualsWithDelta(30.2188561049899, $losAngelesRow[1], 0.000000000001);
+        static::assertEquals($dallas, $dallasRow[0]);
+        static::assertEqualsWithDelta(12.6718564262953, $dallasRow[1], 0.000000000001);
     }
 }

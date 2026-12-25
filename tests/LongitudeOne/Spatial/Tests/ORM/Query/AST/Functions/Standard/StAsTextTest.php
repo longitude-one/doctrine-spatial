@@ -63,19 +63,21 @@ class StAsTextTest extends PersistOrmTestCase
     #[Group('geometry')]
     public function testStAsText(): void
     {
-        $this->persistStraightLineString();
-        $this->persistAngularLineString();
+        $straightLineString = $this->persistStraightLineString();
+        $angularLineString = $this->persistAngularLineString();
         $this->getEntityManager()->flush();
         $this->getEntityManager()->clear();
 
         $query = $this->getEntityManager()->createQuery(
-            'SELECT ST_AsText(l.lineString) FROM LongitudeOne\Spatial\Tests\Fixtures\LineStringEntity l'
+            'SELECT ST_AsText(l.lineString), l.id AS fixtureId FROM LongitudeOne\Spatial\Tests\Fixtures\LineStringEntity l INDEX BY l.id'
         );
         $result = $query->getResult();
 
         static::assertIsArray($result);
-        static::assertIsArray($result[0]);
-        static::assertIsArray($result[1]);
+        $straightLineStringRow = $result[$straightLineString->getId()];
+        static::assertIsArray($straightLineStringRow);
+        $angularLineStringRow = $result[$angularLineString->getId()];
+        static::assertIsArray($angularLineStringRow);
 
         $expected = [
             'LINESTRING(0 0,2 2,5 5)',
@@ -89,7 +91,7 @@ class StAsTextTest extends PersistOrmTestCase
             ];
         }
 
-        static::assertSame($expected[0], $result[0][1]);
-        static::assertSame($expected[1], $result[1][1]);
+        static::assertSame($expected[0], $straightLineStringRow[1]);
+        static::assertSame($expected[1], $angularLineStringRow[1]);
     }
 }

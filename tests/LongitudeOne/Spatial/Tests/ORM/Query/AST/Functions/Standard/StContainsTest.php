@@ -70,7 +70,7 @@ class StContainsTest extends PersistOrmTestCase
         $this->getEntityManager()->clear();
 
         $query = $this->getEntityManager()->createQuery(
-            'SELECT p, ST_Contains(p.polygon, ST_GeomFromText(:p1, :srid)) FROM LongitudeOne\Spatial\Tests\Fixtures\PolygonEntity p'
+            'SELECT p, ST_Contains(p.polygon, ST_GeomFromText(:p1, :srid)) FROM LongitudeOne\Spatial\Tests\Fixtures\PolygonEntity p INDEX BY p.id'
         );
 
         $query->setParameter('p1', 'POINT(2 2)', 'string');
@@ -80,12 +80,14 @@ class StContainsTest extends PersistOrmTestCase
 
         static::assertIsArray($result);
         static::assertCount(2, $result);
-        static::assertIsArray($result[0]);
-        static::assertIsArray($result[1]);
-        static::assertEquals($bigPolygon, $result[0][0]);
-        static::assertEquals(1, $result[0][1]);
-        static::assertEquals($smallPolygon, $result[1][0]);
-        static::assertEquals(0, $result[1][1]);
+        $bigPolygonRow = $result[$bigPolygon->getId()];
+        static::assertIsArray($bigPolygonRow);
+        $smallPolygonRow = $result[$smallPolygon->getId()];
+        static::assertIsArray($smallPolygonRow);
+        static::assertEquals($bigPolygon, $bigPolygonRow[0]);
+        static::assertEquals(1, $bigPolygonRow[1]);
+        static::assertEquals($smallPolygon, $smallPolygonRow[0]);
+        static::assertEquals(0, $smallPolygonRow[1]);
     }
 
     /**
@@ -124,7 +126,7 @@ class StContainsTest extends PersistOrmTestCase
 
         static::assertIsArray($result);
         static::assertCount(2, $result);
-        static::assertEquals($bigPolygon, $result[0]);
+        static::assertContainsEquals($bigPolygon, $result);
 
         if ($this->getPlatform() instanceof MySQLPlatform) {
             static::markTestSkipped(
@@ -132,6 +134,6 @@ class StContainsTest extends PersistOrmTestCase
             );
         }
 
-        static::assertEquals($holeyPolygon, $result[1]);
+        static::assertContainsEquals($holeyPolygon, $result);
     }
 }

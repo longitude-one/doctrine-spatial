@@ -74,7 +74,7 @@ class SpDistanceSphereTest extends PersistOrmTestCase
 
         $query = $this->getEntityManager()->createQuery(
             // phpcs:disable Generic.Files.LineLength.MaxExceeded
-            'SELECT p, MariaDB_DistanceSphere(p.point, ST_GeomFromText(:p)) FROM LongitudeOne\Spatial\Tests\Fixtures\PointEntity p'
+            'SELECT p, MariaDB_DistanceSphere(p.point, ST_GeomFromText(:p)) FROM LongitudeOne\Spatial\Tests\Fixtures\PointEntity p INDEX BY p.id'
             // phpcs:enable
         );
 
@@ -84,15 +84,18 @@ class SpDistanceSphereTest extends PersistOrmTestCase
 
         static::assertIsArray($result);
         static::assertCount(3, $result);
-        static::assertIsArray($result[0]);
-        static::assertIsArray($result[1]);
-        static::assertIsArray($result[2]);
-        static::assertEquals($newYork, $result[0][0]);
+        $newYorkRow = $result[$newYork->getId()];
+        static::assertIsArray($newYorkRow);
+        $losAngelesRow = $result[$losAngeles->getId()];
+        static::assertIsArray($losAngelesRow);
+        $dallasRow = $result[$dallas->getId()];
+        static::assertIsArray($dallasRow);
+        static::assertEquals($newYork, $newYorkRow[0]);
         // These numeric results are different from PostGis result
-        static::assertEqualsWithDelta(1305891.280669479, $result[0][1], 0.0000001);
-        static::assertEquals($losAngeles, $result[1][0]);
-        static::assertEqualsWithDelta(2684072.4889816786, $result[1][1], 0.0000001);
-        static::assertEquals($dallas, $result[2][0]);
-        static::assertEqualsWithDelta(1313749.9111938346, $result[2][1], 0.0000001);
+        static::assertEqualsWithDelta(1305891.280669479, $newYorkRow[1], 0.0000001);
+        static::assertEquals($losAngeles, $losAngelesRow[0]);
+        static::assertEqualsWithDelta(2684072.4889816786, $losAngelesRow[1], 0.0000001);
+        static::assertEquals($dallas, $dallasRow[0]);
+        static::assertEqualsWithDelta(1313749.9111938346, $dallasRow[1], 0.0000001);
     }
 }

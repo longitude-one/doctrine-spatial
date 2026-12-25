@@ -66,7 +66,7 @@ class SpDistanceTest extends PersistOrmTestCase
         $this->getEntityManager()->clear();
 
         $query = $this->getEntityManager()->createQuery(
-            'SELECT p, MySQL_Distance(p.point, ST_GeomFromText(:p1)) FROM LongitudeOne\Spatial\Tests\Fixtures\PointEntity p'
+            'SELECT p, MySQL_Distance(p.point, ST_GeomFromText(:p1)) FROM LongitudeOne\Spatial\Tests\Fixtures\PointEntity p INDEX BY p.id'
         );
 
         $query->setParameter('p1', 'POINT(0 0)', 'string');
@@ -75,14 +75,17 @@ class SpDistanceTest extends PersistOrmTestCase
 
         static::assertIsArray($result);
         static::assertCount(3, $result);
-        static::assertIsArray($result[0]);
-        static::assertIsArray($result[1]);
-        static::assertIsArray($result[2]);
-        static::assertEquals($pointO, $result[0][0]);
-        static::assertEquals(0, $result[0][1]);
-        static::assertEquals($pointA, $result[1][0]);
-        static::assertEquals(2.23606797749979, $result[1][1]);
-        static::assertEquals($pointB, $result[2][0]);
-        static::assertEquals(3.605551275463989, $result[2][1]);
+        $pointORow = $result[$pointO->getId()];
+        static::assertIsArray($pointORow);
+        $pointARow = $result[$pointA->getId()];
+        static::assertIsArray($pointARow);
+        $pointBRow = $result[$pointB->getId()];
+        static::assertIsArray($pointBRow);
+        static::assertEquals($pointO, $pointORow[0]);
+        static::assertEquals(0, $pointORow[1]);
+        static::assertEquals($pointA, $pointARow[0]);
+        static::assertEquals(2.23606797749979, $pointARow[1]);
+        static::assertEquals($pointB, $pointBRow[0]);
+        static::assertEquals(3.605551275463989, $pointBRow[1]);
     }
 }

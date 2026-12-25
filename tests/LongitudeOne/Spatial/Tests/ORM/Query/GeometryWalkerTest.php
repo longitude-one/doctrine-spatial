@@ -67,15 +67,19 @@ class GeometryWalkerTest extends PersistOrmTestCase
      * @param string                 $convert       convert function name (ST_AsBinary, ST_AsText)
      * @param string                 $startPoint    start point function name (ST_StartPoint)
      * @param string                 $envelope      envelope function name (ST_Envelop)
+     * @param int                    $straightId    straight line string fixture ID
+     * @param int                    $angularId     angular line string fixture ID
      */
     private static function test(
         EntityManagerInterface $entityManager,
         string $convert,
         string $startPoint,
-        string $envelope
+        string $envelope,
+        int $straightId,
+        int $angularId
     ): void {
         $queryString = sprintf(
-            'SELECT %s(%s(l.lineString)) FROM %s l',
+            'SELECT %s(%s(l.lineString)), l.id AS fixtureId FROM %s l INDEX BY l.id',
             $convert,
             $startPoint,
             self::LINESTRING_ENTITY
@@ -88,10 +92,11 @@ class GeometryWalkerTest extends PersistOrmTestCase
 
         $result = $query->getResult();
         static::assertIsArray($result);
-        static::assertIsArray($result[0]);
-        static::assertIsArray($result[1]);
-        static::assertEquals(static::createPointOrigin(), $result[0][1]);
-        static::assertEquals(static::createPointC(), $result[1][1]);
+        static::assertCount(2, $result);
+        static::assertIsArray($result[$straightId]);
+        static::assertIsArray($result[$angularId]);
+        static::assertEquals(static::createPointOrigin(), $result[$straightId][1]);
+        static::assertEquals(static::createPointC(), $result[$angularId][1]);
 
         $queryString = sprintf(
             'SELECT %s(%s(l.lineString)) FROM %s l',
@@ -104,10 +109,11 @@ class GeometryWalkerTest extends PersistOrmTestCase
 
         $result = $query->getResult();
         static::assertIsArray($result);
-        static::assertIsArray($result[0]);
-        static::assertIsArray($result[1]);
-        static::assertInstanceOf(Polygon::class, $result[0][1]);
-        static::assertInstanceOf(Polygon::class, $result[1][1]);
+        static::assertCount(2, $result);
+        foreach ($result as $row) {
+            static::assertIsArray($row);
+            static::assertInstanceOf(Polygon::class, $row[1]);
+        }
     }
 
     /**
@@ -116,10 +122,10 @@ class GeometryWalkerTest extends PersistOrmTestCase
     #[Group('geometry')]
     public function testGeometryWalkerBinary(): void
     {
-        $this->persistStraightLineString();
-        $this->persistAngularLineString();
+        $straight = $this->persistStraightLineString();
+        $angular = $this->persistAngularLineString();
 
-        self::test($this->getEntityManager(), 'ST_AsBinary', 'ST_StartPoint', 'ST_Envelope');
+        self::test($this->getEntityManager(), 'ST_AsBinary', 'ST_StartPoint', 'ST_Envelope', $straight->getId(), $angular->getId());
     }
 
     /**
@@ -128,9 +134,9 @@ class GeometryWalkerTest extends PersistOrmTestCase
     #[Group('geometry')]
     public function testGeometryWalkerText(): void
     {
-        $this->persistStraightLineString();
-        $this->persistAngularLineString();
+        $straight = $this->persistStraightLineString();
+        $angular = $this->persistAngularLineString();
 
-        self::test($this->getEntityManager(), 'ST_AsText', 'ST_StartPoint', 'ST_Envelope');
+        self::test($this->getEntityManager(), 'ST_AsText', 'ST_StartPoint', 'ST_Envelope', $straight->getId(), $angular->getId());
     }
 }

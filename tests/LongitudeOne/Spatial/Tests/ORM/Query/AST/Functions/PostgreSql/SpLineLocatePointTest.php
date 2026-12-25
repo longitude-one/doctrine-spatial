@@ -75,8 +75,8 @@ class SpLineLocatePointTest extends PersistOrmTestCase
 
         static::assertIsArray($result);
         static::assertCount(2, $result);
-        static::assertEquals($lineA, $result[0]);
-        static::assertEquals($lineB, $result[1]);
+        static::assertContainsEquals($lineA, $result);
+        static::assertContainsEquals($lineB, $result);
     }
 
     /**
@@ -85,24 +85,27 @@ class SpLineLocatePointTest extends PersistOrmTestCase
     #[Group('geometry')]
     public function testSelect(): void
     {
-        $this->persistStraightLineString();
-        $this->persistLineStringA();
-        $this->persistLineStringB();
+        $straightLineString = $this->persistStraightLineString();
+        $lineStringA = $this->persistLineStringA();
+        $lineStringB = $this->persistLineStringB();
         $this->getEntityManager()->flush();
         $this->getEntityManager()->clear();
 
         $query = $this->getEntityManager()->createQuery(
-            'SELECT PgSql_LineLocatePoint(l.lineString, :point) FROM LongitudeOne\Spatial\Tests\Fixtures\LineStringEntity l'
+            'SELECT PgSql_LineLocatePoint(l.lineString, :point), l.id AS fixtureId FROM LongitudeOne\Spatial\Tests\Fixtures\LineStringEntity l INDEX BY l.id'
         );
         $query->setParameter('point', 'POINT(4 3)');
         $result = $query->getResult();
 
         static::assertIsArray($result);
-        static::assertIsArray($result[0]);
-        static::assertIsArray($result[1]);
-        static::assertIsArray($result[2]);
-        static::assertEquals(0.7, $result[0][1]);
-        static::assertEquals(0.35, $result[1][1]);
-        static::assertEqualsWithDelta(0.4, $result[2][1], 0.000000000001);
+        $straightLineStringRow = $result[$straightLineString->getId()];
+        static::assertIsArray($straightLineStringRow);
+        $lineStringARow = $result[$lineStringA->getId()];
+        static::assertIsArray($lineStringARow);
+        $lineStringBRow = $result[$lineStringB->getId()];
+        static::assertIsArray($lineStringBRow);
+        static::assertEquals(0.7, $straightLineStringRow[1]);
+        static::assertEquals(0.35, $lineStringARow[1]);
+        static::assertEqualsWithDelta(0.4, $lineStringBRow[1], 0.000000000001);
     }
 }

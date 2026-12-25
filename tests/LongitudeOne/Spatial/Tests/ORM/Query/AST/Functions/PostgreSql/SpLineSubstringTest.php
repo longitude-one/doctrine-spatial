@@ -83,25 +83,28 @@ class SpLineSubstringTest extends PersistOrmTestCase
     #[Group('geometry')]
     public function testSelect(): void
     {
-        $this->persistStraightLineString();
-        $this->persistLineStringA();
-        $this->persistLineStringB();
+        $straightLineString = $this->persistStraightLineString();
+        $lineStringA = $this->persistLineStringA();
+        $lineStringB = $this->persistLineStringB();
         $this->getEntityManager()->flush();
         $this->getEntityManager()->clear();
 
         $query = $this->getEntityManager()->createQuery(
-            'SELECT ST_AsText(PgSql_LineSubstring(l.lineString, :start, :end)) FROM LongitudeOne\Spatial\Tests\Fixtures\LineStringEntity l'
+            'SELECT ST_AsText(PgSql_LineSubstring(l.lineString, :start, :end)), l.id AS fixtureId FROM LongitudeOne\Spatial\Tests\Fixtures\LineStringEntity l INDEX BY l.id'
         );
         $query->setParameter('start', 0.4);
         $query->setParameter('end', 0.8);
         $result = $query->getResult();
 
         static::assertIsArray($result);
-        static::assertIsArray($result[0]);
-        static::assertIsArray($result[1]);
-        static::assertIsArray($result[2]);
-        static::assertEquals('LINESTRING(2 2,4 4)', $result[0][1]);
-        static::assertEquals('LINESTRING(4 4,8 8)', $result[1][1]);
-        static::assertEquals('LINESTRING(6 6,12 2)', $result[2][1]);
+        $straightLineStringRow = $result[$straightLineString->getId()];
+        static::assertIsArray($straightLineStringRow);
+        $lineStringARow = $result[$lineStringA->getId()];
+        static::assertIsArray($lineStringARow);
+        $lineStringBRow = $result[$lineStringB->getId()];
+        static::assertIsArray($lineStringBRow);
+        static::assertEquals('LINESTRING(2 2,4 4)', $straightLineStringRow[1]);
+        static::assertEquals('LINESTRING(4 4,8 8)', $lineStringARow[1]);
+        static::assertEquals('LINESTRING(6 6,12 2)', $lineStringBRow[1]);
     }
 }

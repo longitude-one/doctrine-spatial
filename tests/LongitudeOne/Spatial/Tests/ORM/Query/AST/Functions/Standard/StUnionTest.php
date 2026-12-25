@@ -68,7 +68,7 @@ class StUnionTest extends PersistOrmTestCase
         $this->getEntityManager()->clear();
 
         $query = $this->getEntityManager()->createQuery(
-            'SELECT p, ST_AsText(ST_Union(ST_GeomFromText(:p, 0), p.polygon)) FROM LongitudeOne\Spatial\Tests\Fixtures\PolygonEntity p'
+            'SELECT p, ST_AsText(ST_Union(ST_GeomFromText(:p, 0), p.polygon)) FROM LongitudeOne\Spatial\Tests\Fixtures\PolygonEntity p INDEX BY p.id'
         );
 
         $query->setParameter('p', 'POLYGON((0 0, 0 10, 10 10, 10 0, 0 0))', 'string');
@@ -77,12 +77,14 @@ class StUnionTest extends PersistOrmTestCase
 
         static::assertIsArray($result);
         static::assertCount(2, $result);
-        static::assertIsArray($result[0]);
-        static::assertIsArray($result[1]);
-        static::assertEquals($bigPolygon, $result[0][0]);
-        self::assertBigPolygon($result[0][1], $this->getPlatform());
-        static::assertEquals($holeyPolygon, $result[1][0]);
-        self::assertBigPolygon($result[1][1], $this->getPlatform());
+        $bigPolygonRow = $result[$bigPolygon->getId()];
+        static::assertIsArray($bigPolygonRow);
+        $holeyPolygonRow = $result[$holeyPolygon->getId()];
+        static::assertIsArray($holeyPolygonRow);
+        static::assertEquals($bigPolygon, $bigPolygonRow[0]);
+        self::assertBigPolygon($bigPolygonRow[1], $this->getPlatform());
+        static::assertEquals($holeyPolygon, $holeyPolygonRow[0]);
+        self::assertBigPolygon($holeyPolygonRow[1], $this->getPlatform());
     }
 
     /**

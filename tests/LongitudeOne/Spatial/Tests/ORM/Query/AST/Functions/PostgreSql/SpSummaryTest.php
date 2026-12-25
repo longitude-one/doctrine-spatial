@@ -96,24 +96,27 @@ class SpSummaryTest extends PersistOrmTestCase
         $this->getEntityManager()->clear();
 
         $query = $this->getEntityManager()->createQuery(
-            'SELECT g, PgSql_Summary(g.geography) FROM LongitudeOne\Spatial\Tests\Fixtures\GeographyEntity g'
+            'SELECT g, PgSql_Summary(g.geography) FROM LongitudeOne\Spatial\Tests\Fixtures\GeographyEntity g INDEX BY g.id'
         );
         $result = $query->getResult();
 
         static::assertIsArray($result);
         static::assertCount(3, $result);
-        static::assertIsArray($result[0]);
-        static::assertIsArray($result[1]);
-        static::assertIsArray($result[2]);
-        static::assertEquals($point, $result[0][0]);
-        static::assertIsString($result[0][1]);
-        static::assertMatchesRegularExpression('/^Point\[.*G.*]/', $result[0][1]);
-        static::assertEquals($linestring, $result[1][0]);
-        static::assertIsString($result[1][1]);
-        static::assertMatchesRegularExpression('/^LineString\[.*G.*]/', $result[1][1]);
-        static::assertEquals($polygon, $result[2][0]);
-        static::assertIsString($result[2][1]);
-        static::assertMatchesRegularExpression('/^Polygon\[.*G.*]/', $result[2][1]);
+        $pointRow = $result[$point->getId()];
+        static::assertIsArray($pointRow);
+        $linestringRow = $result[$linestring->getId()];
+        static::assertIsArray($linestringRow);
+        $polygonRow = $result[$polygon->getId()];
+        static::assertIsArray($polygonRow);
+        static::assertEquals($point, $pointRow[0]);
+        static::assertIsString($pointRow[1]);
+        static::assertMatchesRegularExpression('/^Point\[.*G.*]/', $pointRow[1]);
+        static::assertEquals($linestring, $linestringRow[0]);
+        static::assertIsString($linestringRow[1]);
+        static::assertMatchesRegularExpression('/^LineString\[.*G.*]/', $linestringRow[1]);
+        static::assertEquals($polygon, $polygonRow[0]);
+        static::assertIsString($polygonRow[1]);
+        static::assertMatchesRegularExpression('/^Polygon\[.*G.*]/', $polygonRow[1]);
     }
 
     /**
@@ -151,23 +154,26 @@ class SpSummaryTest extends PersistOrmTestCase
         $this->getEntityManager()->clear();
 
         $query = $this->getEntityManager()->createQuery(
-            'SELECT g, PgSql_Summary(g.geometry) FROM LongitudeOne\Spatial\Tests\Fixtures\GeometryEntity g'
+            'SELECT g, PgSql_Summary(g.geometry) FROM LongitudeOne\Spatial\Tests\Fixtures\GeometryEntity g INDEX BY g.id'
         );
         $result = $query->getResult();
 
         static::assertIsArray($result);
         static::assertCount(3, $result);
-        static::assertIsArray($result[0]);
-        static::assertIsArray($result[1]);
-        static::assertIsArray($result[2]);
-        static::assertEquals($point, $result[0][0]);
-        static::assertIsString($result[0][1]);
-        static::assertMatchesRegularExpression('/^Point\[[^G]*]/', $result[0][1]);
-        static::assertEquals($linestring, $result[1][0]);
-        static::assertIsString($result[1][1]);
-        static::assertMatchesRegularExpression('/^LineString\[[^G]*]/', $result[1][1]);
-        static::assertEquals($polygon, $result[2][0]);
-        static::assertIsString($result[2][1]);
-        static::assertMatchesRegularExpression('/^Polygon\[[^G]*]/', $result[2][1]);
+        $pointRow = $result[$point->getId()];
+        static::assertIsArray($pointRow);
+        $linestringRow = $result[$linestring->getId()];
+        static::assertIsArray($linestringRow);
+        $polygonRow = $result[$polygon->getId()];
+        static::assertIsArray($polygonRow);
+        static::assertEquals($point, $pointRow[0]);
+        static::assertIsString($pointRow[1]);
+        static::assertMatchesRegularExpression('/^Point\[[^G]*]/', $pointRow[1]);
+        static::assertEquals($linestring, $linestringRow[0]);
+        static::assertIsString($linestringRow[1]);
+        static::assertMatchesRegularExpression('/^LineString\[[^G]*]/', $linestringRow[1]);
+        static::assertEquals($polygon, $polygonRow[0]);
+        static::assertIsString($polygonRow[1]);
+        static::assertMatchesRegularExpression('/^Polygon\[[^G]*]/', $polygonRow[1]);
     }
 }

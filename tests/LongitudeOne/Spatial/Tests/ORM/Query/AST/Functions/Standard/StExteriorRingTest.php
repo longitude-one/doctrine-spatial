@@ -68,19 +68,21 @@ class StExteriorRingTest extends PersistOrmTestCase
         $this->getEntityManager()->clear();
 
         $query = $this->getEntityManager()->createQuery(
-            'SELECT p, ST_AsText(ST_ExteriorRing(p.polygon)) FROM LongitudeOne\Spatial\Tests\Fixtures\PolygonEntity p'
+            'SELECT p, ST_AsText(ST_ExteriorRing(p.polygon)) FROM LongitudeOne\Spatial\Tests\Fixtures\PolygonEntity p INDEX BY p.id'
         );
         $result = $query->getResult();
 
         static::assertIsArray($result);
         static::assertCount(2, $result);
-        static::assertIsArray($result[0]);
-        static::assertIsArray($result[1]);
-        static::assertEquals($bigPolygon, $result[0][0]);
-        static::assertIsString($result[0][1]);
-        static::assertStringStartsWith('LINESTRING', $result[0][1]);
-        static::assertEquals($smallPolygon, $result[1][0]);
-        static::assertIsString($result[1][1]);
-        static::assertStringStartsWith('LINESTRING', $result[1][1]);
+        $bigPolygonRow = $result[$bigPolygon->getId()];
+        static::assertIsArray($bigPolygonRow);
+        $smallPolygonRow = $result[$smallPolygon->getId()];
+        static::assertIsArray($smallPolygonRow);
+        static::assertEquals($bigPolygon, $bigPolygonRow[0]);
+        static::assertIsString($bigPolygonRow[1]);
+        static::assertStringStartsWith('LINESTRING', $bigPolygonRow[1]);
+        static::assertEquals($smallPolygon, $smallPolygonRow[0]);
+        static::assertIsString($smallPolygonRow[1]);
+        static::assertStringStartsWith('LINESTRING', $smallPolygonRow[1]);
     }
 }
