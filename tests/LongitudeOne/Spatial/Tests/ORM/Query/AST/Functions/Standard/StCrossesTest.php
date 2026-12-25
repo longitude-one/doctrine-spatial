@@ -70,7 +70,7 @@ class StCrossesTest extends PersistOrmTestCase
         $this->getEntityManager()->clear();
 
         $query = $this->getEntityManager()->createQuery(
-            'SELECT l, ST_Crosses(l.lineString, ST_GeomFromText(:p, 0)) FROM LongitudeOne\Spatial\Tests\Fixtures\LineStringEntity l'
+            'SELECT l, ST_Crosses(l.lineString, ST_GeomFromText(:p, 0)) FROM LongitudeOne\Spatial\Tests\Fixtures\LineStringEntity l INDEX BY l.id'
         );
 
         $query->setParameter('p', 'LINESTRING(0 0, 10 10)', 'string');
@@ -79,15 +79,18 @@ class StCrossesTest extends PersistOrmTestCase
 
         static::assertIsArray($result);
         static::assertCount(3, $result);
-        static::assertIsArray($result[0]);
-        static::assertIsArray($result[1]);
-        static::assertIsArray($result[2]);
-        static::assertEquals($lineStringA, $result[0][0]);
-        static::assertEquals(0, $result[0][1]);
-        static::assertEquals($lineStringB, $result[1][0]);
-        static::assertEquals(1, $result[1][1]);
-        static::assertEquals($lineStringC, $result[2][0]);
-        static::assertEquals(0, $result[2][1]);
+        $lineStringARow = $result[$lineStringA->getId()];
+        static::assertIsArray($lineStringARow);
+        $lineStringBRow = $result[$lineStringB->getId()];
+        static::assertIsArray($lineStringBRow);
+        $lineStringCRow = $result[$lineStringC->getId()];
+        static::assertIsArray($lineStringCRow);
+        static::assertEquals($lineStringA, $lineStringARow[0]);
+        static::assertEquals(0, $lineStringARow[1]);
+        static::assertEquals($lineStringB, $lineStringBRow[0]);
+        static::assertEquals(1, $lineStringBRow[1]);
+        static::assertEquals($lineStringC, $lineStringCRow[0]);
+        static::assertEquals(0, $lineStringCRow[1]);
     }
 
     /**

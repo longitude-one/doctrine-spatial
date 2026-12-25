@@ -85,19 +85,21 @@ class StRelateTest extends PersistOrmTestCase
         $this->getEntityManager()->clear();
 
         $query = $this->getEntityManager()->createQuery(
-            'SELECT l, ST_Relate(l.lineString, ST_GeomFromText(:p)) FROM LongitudeOne\Spatial\Tests\Fixtures\LineStringEntity l'
+            'SELECT l, ST_Relate(l.lineString, ST_GeomFromText(:p)) FROM LongitudeOne\Spatial\Tests\Fixtures\LineStringEntity l INDEX BY l.id'
         );
         $query->setParameter('p', 'LINESTRING(6 6, 8 8, 11 11)', 'string');
         $result = $query->getResult();
 
         static::assertIsArray($result);
         static::assertCount(2, $result);
-        static::assertIsArray($result[0]);
-        static::assertIsArray($result[1]);
+        $straightLineStringRow = $result[$straightLineString->getId()];
+        static::assertIsArray($straightLineStringRow);
+        $angularLineStringRow = $result[$angularLineString->getId()];
+        static::assertIsArray($angularLineStringRow);
 
-        static::assertEquals($straightLineString, $result[0][0]);
-        static::assertEquals('FF1FF0102', $result[0][1]);
-        static::assertEquals($angularLineString, $result[1][0]);
-        static::assertEquals('FF1FF0102', $result[1][1]);
+        static::assertEquals($straightLineString, $straightLineStringRow[0]);
+        static::assertEquals('FF1FF0102', $straightLineStringRow[1]);
+        static::assertEquals($angularLineString, $angularLineStringRow[0]);
+        static::assertEquals('FF1FF0102', $angularLineStringRow[1]);
     }
 }

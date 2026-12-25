@@ -90,20 +90,23 @@ class StPerimeterTest extends PersistOrmTestCase
         $this->getEntityManager()->clear();
 
         $query = $this->getEntityManager()->createQuery(
-            'SELECT p, ST_Perimeter(p.polygon) FROM LongitudeOne\Spatial\Tests\Fixtures\PolygonEntity p'
+            'SELECT p, ST_Perimeter(p.polygon) FROM LongitudeOne\Spatial\Tests\Fixtures\PolygonEntity p INDEX BY p.id'
         );
         $result = $query->getResult();
 
         static::assertIsArray($result);
         static::assertCount(3, $result);
-        static::assertIsArray($result[0]);
-        static::assertIsArray($result[1]);
-        static::assertIsArray($result[2]);
-        static::assertEquals($bigPolyon, $result[0][0]);
-        static::assertEquals(40, $result[0][1]);
-        static::assertEquals($smallPolygon, $result[1][0]);
-        static::assertEquals(8, $result[1][1]);
-        static::assertEquals($holeyPolygon, $result[2][0]);
-        static::assertEquals(48, $result[2][1]);
+        $bigPolyonRow = $result[$bigPolyon->getId()];
+        static::assertIsArray($bigPolyonRow);
+        $smallPolygonRow = $result[$smallPolygon->getId()];
+        static::assertIsArray($smallPolygonRow);
+        $holeyPolygonRow = $result[$holeyPolygon->getId()];
+        static::assertIsArray($holeyPolygonRow);
+        static::assertEquals($bigPolyon, $bigPolyonRow[0]);
+        static::assertEquals(40, $bigPolyonRow[1]);
+        static::assertEquals($smallPolygon, $smallPolygonRow[0]);
+        static::assertEquals(8, $smallPolygonRow[1]);
+        static::assertEquals($holeyPolygon, $holeyPolygonRow[0]);
+        static::assertEquals(48, $holeyPolygonRow[1]);
     }
 }

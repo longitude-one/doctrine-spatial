@@ -66,20 +66,23 @@ class StIsClosedTest extends PersistOrmTestCase
         $this->getEntityManager()->clear();
 
         $query = $this->getEntityManager()->createQuery(
-            'SELECT l, ST_IsClosed(l.lineString) FROM LongitudeOne\Spatial\Tests\Fixtures\LineStringEntity l'
+            'SELECT l, ST_IsClosed(l.lineString) FROM LongitudeOne\Spatial\Tests\Fixtures\LineStringEntity l INDEX BY l.id'
         );
         $result = $query->getResult();
 
         static::assertIsArray($result);
         static::assertCount(3, $result);
-        static::assertIsArray($result[0]);
-        static::assertIsArray($result[1]);
-        static::assertIsArray($result[2]);
-        static::assertEquals($straight, $result[0][0]);
-        static::assertEquals(0, $result[0][1]);
-        static::assertEquals($ring, $result[1][0]);
-        static::assertEquals(1, $result[1][1]);
-        static::assertEquals($node, $result[2][0]);
-        static::assertEquals(1, $result[2][1]);
+        $straightRow = $result[$straight->getId()];
+        static::assertIsArray($straightRow);
+        $ringRow = $result[$ring->getId()];
+        static::assertIsArray($ringRow);
+        $nodeRow = $result[$node->getId()];
+        static::assertIsArray($nodeRow);
+        static::assertEquals($straight, $straightRow[0]);
+        static::assertEquals(0, $straightRow[1]);
+        static::assertEquals($ring, $ringRow[0]);
+        static::assertEquals(1, $ringRow[1]);
+        static::assertEquals($node, $nodeRow[0]);
+        static::assertEquals(1, $nodeRow[1]);
     }
 }

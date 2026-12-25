@@ -79,21 +79,23 @@ class SpMbrTouchesTest extends PersistOrmTestCase
     #[Group('geometry')]
     public function testFunctionInSelect(): void
     {
-        $this->persistBigPolygon();
-        $this->persistSmallPolygon();
+        $bigPolygon = $this->persistBigPolygon();
+        $smallPolygon = $this->persistSmallPolygon();
         $this->getEntityManager()->flush();
         $this->getEntityManager()->clear();
 
         $query = $this->getEntityManager()->createQuery(
-            'SELECT MariaDB_MbrTouches(p.polygon, ST_GeomFromText(:p)) FROM LongitudeOne\Spatial\Tests\Fixtures\PolygonEntity p'
+            'SELECT MariaDB_MbrTouches(p.polygon, ST_GeomFromText(:p)), p.id AS fixtureId FROM LongitudeOne\Spatial\Tests\Fixtures\PolygonEntity p INDEX BY p.id'
         );
         $query->setParameter('p', 'LINESTRING(0 0, 0 10)', 'string');
         $result = $query->getResult();
 
         static::assertIsArray($result);
-        static::assertIsArray($result[0]);
-        static::assertIsArray($result[1]);
-        static::assertEquals(1, $result[0][1]);
-        static::assertEquals(0, $result[1][1]);
+        $bigPolygonRow = $result[$bigPolygon->getId()];
+        static::assertIsArray($bigPolygonRow);
+        $smallPolygonRow = $result[$smallPolygon->getId()];
+        static::assertIsArray($smallPolygonRow);
+        static::assertEquals(1, $bigPolygonRow[1]);
+        static::assertEquals(0, $smallPolygonRow[1]);
     }
 }

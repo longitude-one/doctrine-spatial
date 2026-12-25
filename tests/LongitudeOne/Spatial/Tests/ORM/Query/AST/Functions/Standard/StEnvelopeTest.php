@@ -74,12 +74,12 @@ class StEnvelopeTest extends PersistOrmTestCase
         $result = $query->getResult();
 
         static::assertIsArray($result);
-        static::assertIsArray($result[0]);
-        static::assertIsArray($result[1]);
-        static::assertIsString($result[0][1]);
-        static::assertStringStartsWith('POLYGON', $result[0][1]);
-        static::assertIsString($result[1][1]);
-        static::assertStringStartsWith('POLYGON', $result[1][1]);
+        static::assertCount(2, $result);
+        foreach ($result as $row) {
+            static::assertIsArray($row);
+            static::assertIsString($row[1]);
+            static::assertStringStartsWith('POLYGON', $row[1]);
+        }
     }
 
     /**

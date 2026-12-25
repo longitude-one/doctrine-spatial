@@ -72,9 +72,9 @@ class SpMbrContainsTest extends PersistOrmTestCase
 
         static::assertIsArray($result);
         static::assertCount(3, $result);
-        static::assertEquals($bigPolygon, $result[0]);
-        static::assertEquals($smallPolygon, $result[1]);
-        static::assertEquals($holeyPolygon, $result[2]);
+        static::assertContainsEquals($bigPolygon, $result);
+        static::assertContainsEquals($smallPolygon, $result);
+        static::assertContainsEquals($holeyPolygon, $result);
         $this->getEntityManager()->clear();
 
         $query = $this->getEntityManager()->createQuery(
@@ -85,8 +85,8 @@ class SpMbrContainsTest extends PersistOrmTestCase
 
         static::assertIsArray($result);
         static::assertCount(2, $result);
-        static::assertEquals($bigPolygon, $result[0]);
-        static::assertEquals($holeyPolygon, $result[1]);
+        static::assertContainsEquals($bigPolygon, $result);
+        static::assertContainsEquals($holeyPolygon, $result);
     }
 
     /**
@@ -102,7 +102,7 @@ class SpMbrContainsTest extends PersistOrmTestCase
         $this->getEntityManager()->clear();
 
         $query = $this->getEntityManager()->createQuery(
-            'SELECT p, MySql_MBRContains(p.polygon, ST_GeomFromText(:p1)), MySql_MBRContains(p.polygon, ST_GeomFromText(:p2)) FROM LongitudeOne\Spatial\Tests\Fixtures\PolygonEntity p'
+            'SELECT p, MySql_MBRContains(p.polygon, ST_GeomFromText(:p1)), MySql_MBRContains(p.polygon, ST_GeomFromText(:p2)) FROM LongitudeOne\Spatial\Tests\Fixtures\PolygonEntity p INDEX BY p.id'
         );
 
         $query->setParameter('p1', 'POINT(2 2)', 'string');
@@ -112,17 +112,20 @@ class SpMbrContainsTest extends PersistOrmTestCase
 
         static::assertIsArray($result);
         static::assertCount(3, $result);
-        static::assertIsArray($result[0]);
-        static::assertIsArray($result[1]);
-        static::assertIsArray($result[2]);
-        static::assertEquals($bigPolygon, $result[0][0]);
-        static::assertEquals(1, $result[0][1]);
-        static::assertEquals(1, $result[0][2]);
-        static::assertEquals($smallPolygon, $result[1][0]);
-        static::assertEquals(0, $result[1][1]);
-        static::assertEquals(1, $result[1][2]);
-        static::assertEquals($holeyPolygon, $result[2][0]);
-        static::assertEquals(1, $result[2][1]);
-        static::assertEquals(1, $result[2][2]);
+        $bigPolygonRow = $result[$bigPolygon->getId()];
+        static::assertIsArray($bigPolygonRow);
+        $smallPolygonRow = $result[$smallPolygon->getId()];
+        static::assertIsArray($smallPolygonRow);
+        $holeyPolygonRow = $result[$holeyPolygon->getId()];
+        static::assertIsArray($holeyPolygonRow);
+        static::assertEquals($bigPolygon, $bigPolygonRow[0]);
+        static::assertEquals(1, $bigPolygonRow[1]);
+        static::assertEquals(1, $bigPolygonRow[2]);
+        static::assertEquals($smallPolygon, $smallPolygonRow[0]);
+        static::assertEquals(0, $smallPolygonRow[1]);
+        static::assertEquals(1, $smallPolygonRow[2]);
+        static::assertEquals($holeyPolygon, $holeyPolygonRow[0]);
+        static::assertEquals(1, $holeyPolygonRow[1]);
+        static::assertEquals(1, $holeyPolygonRow[2]);
     }
 }

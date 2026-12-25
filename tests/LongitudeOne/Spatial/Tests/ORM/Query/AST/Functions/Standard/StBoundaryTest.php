@@ -61,13 +61,13 @@ class StBoundaryTest extends PersistOrmTestCase
     #[Group('geometry')]
     public function testFunction(): void
     {
-        $this->persistStraightLineString();
-        $this->persistAngularLineString();
+        $straightLineString = $this->persistStraightLineString();
+        $angularLineString = $this->persistAngularLineString();
         $this->getEntityManager()->flush();
         $this->getEntityManager()->clear();
 
         $query = $this->getEntityManager()->createQuery(
-            'SELECT ST_AsText(ST_Boundary(l.lineString)) FROM LongitudeOne\Spatial\Tests\Fixtures\LineStringEntity l'
+            'SELECT ST_AsText(ST_Boundary(l.lineString)), l.id AS fixtureId FROM LongitudeOne\Spatial\Tests\Fixtures\LineStringEntity l INDEX BY l.id'
         );
         $result = $query->getResult();
 
@@ -85,11 +85,13 @@ class StBoundaryTest extends PersistOrmTestCase
 
         static::assertIsArray($result);
         static::assertCount(2, $result);
-        static::assertIsArray($result[1]);
-        static::assertIsArray($result[0]);
-        static::assertCount(1, $result[0]);
-        static::assertSame($expected[0], $result[0][1]);
-        static::assertCount(1, $result[1]);
-        static::assertSame($expected[1], $result[1][1]);
+        $angularLineStringRow = $result[$angularLineString->getId()];
+        static::assertIsArray($angularLineStringRow);
+        $straightLineStringRow = $result[$straightLineString->getId()];
+        static::assertIsArray($straightLineStringRow);
+        static::assertCount(2, $straightLineStringRow);
+        static::assertSame($expected[0], $straightLineStringRow[1]);
+        static::assertCount(2, $angularLineStringRow);
+        static::assertSame($expected[1], $angularLineStringRow[1]);
     }
 }

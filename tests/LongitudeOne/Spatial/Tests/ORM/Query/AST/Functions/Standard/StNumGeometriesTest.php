@@ -66,18 +66,20 @@ class StNumGeometriesTest extends PersistOrmTestCase
         $single = $this->persistSinglePoint();
 
         $query = $this->getEntityManager()->createQuery(
-            'SELECT m, ST_NumGeometries(m.multiPoint) FROM LongitudeOne\Spatial\Tests\Fixtures\MultiPointEntity m'
+            'SELECT m, ST_NumGeometries(m.multiPoint) FROM LongitudeOne\Spatial\Tests\Fixtures\MultiPointEntity m INDEX BY m.id'
         );
         $result = $query->getResult();
 
         static::assertIsArray($result);
         static::assertCount(2, $result);
-        static::assertIsArray($result[0]);
-        static::assertIsArray($result[1]);
-        static::assertEquals($four, $result[0][0]);
-        static::assertEquals(4, $result[0][1]);
-        static::assertEquals($single, $result[1][0]);
-        static::assertEquals(1, $result[1][1]);
+        $fourRow = $result[$four->getId()];
+        static::assertIsArray($fourRow);
+        $singleRow = $result[$single->getId()];
+        static::assertIsArray($singleRow);
+        static::assertEquals($four, $fourRow[0]);
+        static::assertEquals(4, $fourRow[1]);
+        static::assertEquals($single, $singleRow[0]);
+        static::assertEquals(1, $singleRow[1]);
     }
 
     /**

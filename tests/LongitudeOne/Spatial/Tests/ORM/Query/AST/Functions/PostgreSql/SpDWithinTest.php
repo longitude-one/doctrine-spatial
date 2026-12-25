@@ -63,7 +63,7 @@ class SpDWithinTest extends PersistOrmTestCase
         $dallas = $this->persistDallasGeography();
 
         $query = $this->getEntityManager()->createQuery(
-            'SELECT g, PgSql_DWithin(g.geography, PgSQL_GeogFromText(:p), :d, :spheroid) FROM LongitudeOne\Spatial\Tests\Fixtures\GeographyEntity g'
+            'SELECT g, PgSql_DWithin(g.geography, PgSQL_GeogFromText(:p), :d, :spheroid) FROM LongitudeOne\Spatial\Tests\Fixtures\GeographyEntity g INDEX BY g.id'
         );
 
         $query->setParameter('p', 'POINT(-89.4 43.066667)', 'string');
@@ -74,15 +74,18 @@ class SpDWithinTest extends PersistOrmTestCase
 
         static::assertIsArray($result);
         static::assertCount(3, $result);
-        static::assertIsArray($result[0]);
-        static::assertIsArray($result[1]);
-        static::assertIsArray($result[2]);
-        static::assertEquals($newYork, $result[0][0]);
-        static::assertTrue($result[0][1]);
-        static::assertEquals($losAngeles, $result[1][0]);
-        static::assertFalse($result[1][1]);
-        static::assertEquals($dallas, $result[2][0]);
-        static::assertTrue($result[2][1]);
+        $newYorkRow = $result[$newYork->getId()];
+        static::assertIsArray($newYorkRow);
+        $losAngelesRow = $result[$losAngeles->getId()];
+        static::assertIsArray($losAngelesRow);
+        $dallasRow = $result[$dallas->getId()];
+        static::assertIsArray($dallasRow);
+        static::assertEquals($newYork, $newYorkRow[0]);
+        static::assertTrue($newYorkRow[1]);
+        static::assertEquals($losAngeles, $losAngelesRow[0]);
+        static::assertFalse($losAngelesRow[1]);
+        static::assertEquals($dallas, $dallasRow[0]);
+        static::assertTrue($dallasRow[1]);
     }
 
     /**
@@ -96,7 +99,7 @@ class SpDWithinTest extends PersistOrmTestCase
         $dallas = $this->persistDallasGeometry();
 
         $query = $this->getEntityManager()->createQuery(
-            'SELECT p, PgSql_DWithin(p.point, ST_GeomFromText(:p), :d) FROM LongitudeOne\Spatial\Tests\Fixtures\PointEntity p'
+            'SELECT p, PgSql_DWithin(p.point, ST_GeomFromText(:p), :d) FROM LongitudeOne\Spatial\Tests\Fixtures\PointEntity p INDEX BY p.id'
         );
 
         $query->setParameter('p', 'POINT(-89.4 43.066667)', 'string');
@@ -106,14 +109,17 @@ class SpDWithinTest extends PersistOrmTestCase
 
         static::assertIsArray($result);
         static::assertCount(3, $result);
-        static::assertIsArray($result[0]);
-        static::assertIsArray($result[1]);
-        static::assertIsArray($result[2]);
-        static::assertEquals($newYork, $result[0][0]);
-        static::assertTrue($result[0][1]);
-        static::assertEquals($losAngeles, $result[1][0]);
-        static::assertFalse($result[1][1]);
-        static::assertEquals($dallas, $result[2][0]);
-        static::assertTrue($result[2][1]);
+        $newYorkRow = $result[$newYork->getId()];
+        static::assertIsArray($newYorkRow);
+        $losAngelesRow = $result[$losAngeles->getId()];
+        static::assertIsArray($losAngelesRow);
+        $dallasRow = $result[$dallas->getId()];
+        static::assertIsArray($dallasRow);
+        static::assertEquals($newYork, $newYorkRow[0]);
+        static::assertTrue($newYorkRow[1]);
+        static::assertEquals($losAngeles, $losAngelesRow[0]);
+        static::assertFalse($losAngelesRow[1]);
+        static::assertEquals($dallas, $dallasRow[0]);
+        static::assertTrue($dallasRow[1]);
     }
 }

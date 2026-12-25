@@ -70,19 +70,21 @@ class CoordinateTest extends PersistOrmTestCase
         $this->getEntityManager()->clear();
 
         $query = $this->getEntityManager()->createQuery(
-            'SELECT p, ST_X(p.point), ST_Y(p.point) FROM LongitudeOne\Spatial\Tests\Fixtures\PointEntity p'
+            'SELECT p, ST_X(p.point), ST_Y(p.point) FROM LongitudeOne\Spatial\Tests\Fixtures\PointEntity p INDEX BY p.id'
         );
         $result = $query->getResult();
 
         static::assertIsArray($result);
         static::assertCount(2, $result);
-        static::assertIsArray($result[0]);
-        static::assertIsArray($result[1]);
-        static::assertEquals($pointO, $result[0][0]);
-        static::assertEquals(0, $result[0][1]);
-        static::assertEquals(0, $result[0][2]);
-        static::assertEquals($pointA, $result[1][0]);
-        static::assertEquals(1, $result[1][1]);
-        static::assertEquals(2, $result[1][2]);
+        $pointORow = $result[$pointO->getId()];
+        static::assertIsArray($pointORow);
+        $pointARow = $result[$pointA->getId()];
+        static::assertIsArray($pointARow);
+        static::assertEquals($pointO, $pointORow[0]);
+        static::assertEquals(0, $pointORow[1]);
+        static::assertEquals(0, $pointORow[2]);
+        static::assertEquals($pointA, $pointARow[0]);
+        static::assertEquals(1, $pointARow[1]);
+        static::assertEquals(2, $pointARow[2]);
     }
 }

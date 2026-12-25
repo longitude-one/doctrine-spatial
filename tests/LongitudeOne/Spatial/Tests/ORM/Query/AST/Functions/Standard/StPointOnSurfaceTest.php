@@ -66,25 +66,28 @@ class StPointOnSurfaceTest extends PersistOrmTestCase
         $this->getEntityManager()->clear();
 
         $query = $this->getEntityManager()->createQuery(
-            'SELECT l, ST_AsText(ST_PointOnSurface(l.lineString)) FROM LongitudeOne\Spatial\Tests\Fixtures\LineStringEntity l'
+            'SELECT l, ST_AsText(ST_PointOnSurface(l.lineString)) FROM LongitudeOne\Spatial\Tests\Fixtures\LineStringEntity l INDEX BY l.id'
         );
         $result = $query->getResult();
 
         static::assertIsArray($result);
         static::assertCount(3, $result);
-        static::assertIsArray($result[0]);
-        static::assertIsArray($result[1]);
-        static::assertIsArray($result[2]);
+        $straightLineStringRow = $result[$straightLineString->getId()];
+        static::assertIsArray($straightLineStringRow);
+        $angularLineStringRow = $result[$angularLineString->getId()];
+        static::assertIsArray($angularLineStringRow);
+        $ringLineStringRow = $result[$ringLineString->getId()];
+        static::assertIsArray($ringLineStringRow);
 
-        static::assertEquals($straightLineString, $result[0][0]);
-        static::assertIsString($result[0][1]);
-        static::assertStringStartsWith('POINT', $result[0][1]);
-        static::assertEquals($angularLineString, $result[1][0]);
-        static::assertIsString($result[1][1]);
-        static::assertStringStartsWith('POINT', $result[1][1]);
-        static::assertEquals($ringLineString, $result[2][0]);
-        static::assertIsString($result[2][1]);
-        static::assertStringStartsWith('POINT', $result[2][1]);
+        static::assertEquals($straightLineString, $straightLineStringRow[0]);
+        static::assertIsString($straightLineStringRow[1]);
+        static::assertStringStartsWith('POINT', $straightLineStringRow[1]);
+        static::assertEquals($angularLineString, $angularLineStringRow[0]);
+        static::assertIsString($angularLineStringRow[1]);
+        static::assertStringStartsWith('POINT', $angularLineStringRow[1]);
+        static::assertEquals($ringLineString, $ringLineStringRow[0]);
+        static::assertIsString($ringLineStringRow[1]);
+        static::assertStringStartsWith('POINT', $ringLineStringRow[1]);
     }
 
     /**

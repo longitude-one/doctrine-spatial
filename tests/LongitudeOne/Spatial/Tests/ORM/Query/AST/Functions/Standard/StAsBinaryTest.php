@@ -63,13 +63,13 @@ class StAsBinaryTest extends PersistOrmTestCase
     #[Group('geometry')]
     public function testStAsBinary(): void
     {
-        $this->persistStraightLineString();
-        $this->persistAngularLineString();
+        $straightLineString = $this->persistStraightLineString();
+        $angularLineString = $this->persistAngularLineString();
         $this->getEntityManager()->flush();
         $this->getEntityManager()->clear();
 
         $query = $this->getEntityManager()->createQuery(
-            'SELECT ST_AsBinary(l.lineString) FROM LongitudeOne\Spatial\Tests\Fixtures\LineStringEntity l'
+            'SELECT ST_AsBinary(l.lineString), l.id AS fixtureId FROM LongitudeOne\Spatial\Tests\Fixtures\LineStringEntity l INDEX BY l.id'
         );
         $result = $query->getResult();
 
@@ -77,22 +77,24 @@ class StAsBinaryTest extends PersistOrmTestCase
         $expectedB = '0102000000030000000000000000000840000000000000084000000000000010400000000000002e4000000000000014400000000000003640';
 
         static::assertIsArray($result);
-        static::assertIsArray($result[0]);
-        static::assertIsArray($result[1]);
+        $straightLineStringRow = $result[$straightLineString->getId()];
+        static::assertIsArray($straightLineStringRow);
+        $angularLineStringRow = $result[$angularLineString->getId()];
+        static::assertIsArray($angularLineStringRow);
 
         if ($this->getPlatform() instanceof MySQLPlatform || $this->getPlatform() instanceof MariaDBPlatform || $this->getPlatform() instanceof SQLServerPlatform) {
-            static::assertEquals(pack('H*', $expectedA), $result[0][1]);
-            static::assertEquals(pack('H*', $expectedB), $result[1][1]);
+            static::assertEquals(pack('H*', $expectedA), $straightLineStringRow[1]);
+            static::assertEquals(pack('H*', $expectedB), $angularLineStringRow[1]);
         }
 
         if ($this->getPlatform() instanceof PostgreSQLPlatform) {
-            static::assertIsResource($result[0][1]);
-            $actual = stream_get_contents($result[0][1]);
+            static::assertIsResource($straightLineStringRow[1]);
+            $actual = stream_get_contents($straightLineStringRow[1]);
             static::assertNotFalse($actual, 'An error happen with the first parameter of stream_get_contents function');
             static::assertEquals($expectedA, bin2hex($actual));
 
-            static::assertIsResource($result[1][1]);
-            $actual = stream_get_contents($result[1][1]);
+            static::assertIsResource($angularLineStringRow[1]);
+            $actual = stream_get_contents($angularLineStringRow[1]);
             static::assertNotFalse($actual, 'An error happen with the first parameter of stream_get_contents function');
             static::assertEquals($expectedB, bin2hex($actual));
         }
