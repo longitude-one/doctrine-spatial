@@ -4,19 +4,19 @@ All notable changes to this project will be documented in this file. See [commit
 
 ## [6.0.2](https://github.com/longitude-one/doctrine-spatial/compare/6.0.1...6.0.2) (2026-12-21)
 
-### 🐛 Bug Fixes
+### 🐛 Bug Fixes — 6.0.2
 
 * keep toArray() coordinates numeric for numeric-string input ([fdbef3b](https://github.com/longitude-one/doctrine-spatial/commit/fdbef3b5b8310f8ca00300eae4cd33cc0ece00c2))
 * preserve negative zero in geometry coordinates ([9b0d776](https://github.com/longitude-one/doctrine-spatial/commit/9b0d7761f341b954f78199146cf3dc91ea01cc06))
 
 ## [6.0.1](https://github.com/longitude-one/doctrine-spatial/compare/6.0.0...6.0.1) (2026-12-20)
 
-### 🐛 Bug Fixes
+### 🐛 Bug Fixes — 6.0.1
 
 * **ci:** modernize SQL Server ODBC installation ([0d6c1b9](https://github.com/longitude-one/doctrine-spatial/commit/0d6c1b9b2e5861f808bb1b175333690507c4b9b1))
 * replace deprecated is_integer() with is_int() ([3cc0d38](https://github.com/longitude-one/doctrine-spatial/commit/3cc0d3856ade20c540a019c93d5065f2a1f8f77f))
 
-### 🔧 Maintenance
+### 🔧 Maintenance — 6.0.1
 
 * **deps:** bump anyio from 4.14.1 to 4.14.2 in /docker/sphinx ([497540f](https://github.com/longitude-one/doctrine-spatial/commit/497540fdbdb160395aed67b5b71cecdd57f5c307))
 * **deps:** bump certifi from 2026.6.17 to 2026.10.19 in /docker/sphinx ([33766fc](https://github.com/longitude-one/doctrine-spatial/commit/33766fc103eb7a4d88c05579e253556abd1b8d28))
@@ -26,12 +26,12 @@ All notable changes to this project will be documented in this file. See [commit
 
 ## [6.0.0](https://github.com/longitude-one/doctrine-spatial/compare/5.0.5...6.0.0) (2026-09-12)
 
-### ⚠ BREAKING CHANGES
+### ⚠ BREAKING CHANGES — 6.0.0
 
 * MariaDB and MySQL SpBuffer functions have been removed. Please use Common/ScBuffer instead.
 * StSrid can no longer be used with MariaDB or PostgreSQL. Please use Standard/StSetSrid to update the SRID, or Common/ScSrid to read it instead.
 
-### ✨ New Features
+### ✨ New Features — 6.0.0
 
 * Add complete SQL Server 2017+ support to doctrine-spatial ([6c421cb](https://github.com/longitude-one/doctrine-spatial/commit/6c421cbc7a58619c7ddb3b5a643ed529ce317104)), closes
   [#153](https://github.com/longitude-one/doctrine-spatial/issues/153) [#154](https://github.com/longitude-one/doctrine-spatial/issues/154)
@@ -57,7 +57,7 @@ All notable changes to this project will be documented in this file. See [commit
 * implement MatchPlatformHelper for spatial platform resolution in AbstractSpatialDQLFunction ([382ecd1](https://github.com/longitude-one/doctrine-spatial/commit/382ecd1253ab28702a14ca29e54e600ca6da316a))
 * Update SpSimplify to support three parameters and add corresponding test ([e74db22](https://github.com/longitude-one/doctrine-spatial/commit/e74db22ef5754ec150d803de9fdd10cdf195695b))
 
-### 🐛 Bug Fixes
+### 🐛 Bug Fixes — 6.0.0
 
 * add Microsoft ODBC Driver installation step for SQL Server in GitHub Actions workflow ([744b533](https://github.com/longitude-one/doctrine-spatial/commit/744b5338c1711e1db3b8d54952370c82a59df945))
 * add mssql-2017 service configuration GitHub Actions workflow ([ab5d35d](https://github.com/longitude-one/doctrine-spatial/commit/ab5d35dca51f8d54368d2383d75726e7bc450401))
@@ -85,30 +85,30 @@ All notable changes to this project will be documented in this file. See [commit
 * update ST_Equals queries in StGeomFromTextTest to use parameterized results ([8548259](https://github.com/longitude-one/doctrine-spatial/commit/8548259c8f333fbd30b48f0b0addd6b583d7371d))
 * update test to clarify SRID storage limitation in SQL Server ([c9d3ce6](https://github.com/longitude-one/doctrine-spatial/commit/c9d3ce6bb75a7186b49cafac6e113105fe0ba7a9))
 
-### ♻️ Refactoring
+### ♻️ Refactoring — 6.0.0
 
 * Refactor AbstractPoint to utilize new InputValueFormatter and PointConstructorArguments internal classes. ([c8e7578](https://github.com/longitude-one/doctrine-spatial/commit/c8e757836ac643e1cb063da2fc5c1cee31494ec5))
 * Remove deprecated platforms from StSrid function and its tests ([bc66d0f](https://github.com/longitude-one/doctrine-spatial/commit/bc66d0f6eda6c6a24ccc4a217a45ef540100c981))
 * Remove deprecated SpBuffer DQL functions and related tests ([e17acd5](https://github.com/longitude-one/doctrine-spatial/commit/e17acd500fb0a3c40399a35fad951b259dc95d22))
 * replace conditional statements with match expression for platform-specific function additions ([79457fd](https://github.com/longitude-one/doctrine-spatial/commit/79457fdc062306207b55b8a1ca7c55077056963f))
 
-### 📚 Documentation
+### 📚 Documentation — 6.0.0
 
 * Add examples section with demo application link in README and index.rst ([2596260](https://github.com/longitude-one/doctrine-spatial/commit/259626009327e8c961b939ec482176d5519090b2))
 * Refresh setup and Symfony configuration ([6f36bc5](https://github.com/longitude-one/doctrine-spatial/commit/6f36bc52926c4da2e6de952b08657ace848cab22)), references [#141](https://github.com/longitude-one/doctrine-spatial/issues/141)
 * update installation and contribution instructions, improve test environment setup, and bump version to 6.0.0 ([b2114b7](https://github.com/longitude-one/doctrine-spatial/commit/b2114b7f0018f2313a81b446bf70e96b975283f1))
 
-### 🌳 Environmental Impact
+### 🌳 Environmental Impact — 6.0.0
 
 * **ci:** CI workflows and database configurations ([4f75ecf](https://github.com/longitude-one/doctrine-spatial/commit/4f75ecfc77aabe6f5f4be90a3bf3c90bbe6e1598))
 * Useless file from package export removed. ([799709c](https://github.com/longitude-one/doctrine-spatial/commit/799709c314031a6e1ee83da90d1cbe6626640566))
 
-### 👷 CI/CD
+### 👷 CI/CD — 6.0.0
 
 * Branches updated ([57e13db](https://github.com/longitude-one/doctrine-spatial/commit/57e13db99c0a321086842094ea09df356e6bd6ee))
 * Merge each workflow ([f1cdd28](https://github.com/longitude-one/doctrine-spatial/commit/f1cdd280723854b404c12aad94ff995014b2f633))
 
-### 🔧 Maintenance
+### 🔧 Maintenance — 6.0.0
 
 * add custom updaters for Installation.rst and conf.py to manage versioning ([4b8fdde](https://github.com/longitude-one/doctrine-spatial/commit/4b8fdde04391200d5d4ca60d7d89a590d1067a1a))
 * Add Ko-fi funding link and update FUNDING.yml ([aa44e1f](https://github.com/longitude-one/doctrine-spatial/commit/aa44e1fccd67a12ee26f8fd879dc8a842b812f0f))
@@ -122,7 +122,7 @@ All notable changes to this project will be documented in this file. See [commit
 * Upgrade geo-parser dependency to version 4.0.0 and correct tes… ([1624521](https://github.com/longitude-one/doctrine-spatial/commit/1624521b7b54dd6e534c36a9b59f8422d7352f8d))
 * Upgrade geo-parser dependency to version 4.0.0 and correct test case for string conversion. ([0b6da85](https://github.com/longitude-one/doctrine-spatial/commit/0b6da854a85602fdf96b4025e3db6986c867e6e0))
 
-### 📊​ Quality tools
+### 📊​ Quality tools — 6.0.0
 
 * Add checks for enableNativeLazyObjects method and update PHP workflow to show dependencies ([94a15f9](https://github.com/longitude-one/doctrine-spatial/commit/94a15f90598a8ac0f9640509040ad5be16997726))
 * Add commit-and-tag-version tool ([1a8284e](https://github.com/longitude-one/doctrine-spatial/commit/1a8284e40d2c8465da475a7377c3026382bc6e18))
@@ -132,7 +132,7 @@ All notable changes to this project will be documented in this file. See [commit
 * Update PHPCS CyclomaticComplexity rule and enhance test documentation ([c8c2e2e](https://github.com/longitude-one/doctrine-spatial/commit/c8c2e2ec8f42a88774c96018be66413e177fc6cf))
 * Update SpSimplifyTest to assert expected result structure ([b1afea3](https://github.com/longitude-one/doctrine-spatial/commit/b1afea38f4dd736aa706366c66976f1e00880b04))
 
-### 📗​ PHPUnit tests
+### 📗​ PHPUnit tests — 6.0.0
 
 * Add 'mariadb-only' group to PHPUnit XML configurations ([c4e3e7a](https://github.com/longitude-one/doctrine-spatial/commit/c4e3e7a6973a6ac215a05a3bb945553ebc8a42bd))
 * **refactor:** Refactor point representation tests ([d5aafcd](https://github.com/longitude-one/doctrine-spatial/commit/d5aafcdd33171770de5171425bbb004a339f7222))
@@ -140,12 +140,12 @@ All notable changes to this project will be documented in this file. See [commit
 
 ## 5.0.5 (2026-08-23)
 
-### Features
+### Features — 5.0.5
 
 * apply if isset to coalescing ([179c1ff](https://github.com/longitude-one/doctrine-spatial/commit/179c1ffc0cb437c8ebbf2842e5ca940da2af84fe))
 * openup versions available without breaks ([#134](https://github.com/longitude-one/doctrine-spatial/issues/134)) ([7931b9a](https://github.com/longitude-one/doctrine-spatial/commit/7931b9a29c72bee75987ffc9b2ce90101cc7283f))
 
-### Bug Fixes
+### Bug Fixes — 5.0.5
 
 * improve README clarity and structure for better understanding ([bbbeb3f](https://github.com/longitude-one/doctrine-spatial/commit/bbbeb3ff5dd9ec9a80cb4e2dc470d5f6754b0e02))
 * update codecov action to use specific clover.xml file ([9415b03](https://github.com/longitude-one/doctrine-spatial/commit/9415b03bce307cbe3aeb97eed567e989c44b81e3))
@@ -191,167 +191,167 @@ the technical baseline for the 4.x series.
 
 ## LongitudeOne/doctrine-spatial [4.0.0-dev]
 
-### Changed
+### Changed — 4.0.0-dev
 
-- longitude-one/wkt-parser replaces creof/wkt-parser
+* longitude-one/wkt-parser replaces creof/wkt-parser
 
-### Removed
+### Removed — 4.0.0-dev
 
-- Removing support of PHP7.4, PHP8.0
+* Removing support of PHP7.4, PHP8.0
 
-### TODO
+### TODO — 4.0.0-dev
 
-- Support of CircleCI on Github actions (help is welcomed)
-- Support for code coverage on Github Actions (help is welcomed)
+* Support of CircleCI on Github actions (help is welcomed)
+* Support for code coverage on Github Actions (help is welcomed)
 
 ## LongitudeOne/doctrine-spatial [3.0.2] - 2022-02-16
 
-### Added
+### Added — 3.0.2
 
-- longitude-one/doctrine-spatial replaces CrEOF/doctrine2-spatial
-- Support of PHP8.0
-- Support for Postgis2.1, PostGis3.0, PostGis3.1
-- Namespaces have been updated from CrEOF/Spatial to LongitudeOne/Spatial
-- Github actions added for our internal test
+* longitude-one/doctrine-spatial replaces CrEOF/doctrine2-spatial
+* Support of PHP8.0
+* Support for Postgis2.1, PostGis3.0, PostGis3.1
+* Namespaces have been updated from CrEOF/Spatial to LongitudeOne/Spatial
+* Github actions added for our internal test
 
-### Removed
+### Removed — 3.0.2
 
-- Removing support of PHP7.2, PHP7.3
-- Removing compatibility with Postgis 2.0. Some spatial functions have been renamed to their
+* Removing support of PHP7.2, PHP7.3
+* Removing compatibility with Postgis 2.0. Some spatial functions have been renamed to their
 new names (example: ST_Line_Interpolate_Point has been renamed to ST_Line_Interpolate_Point).
-- Removing test on Travis
+* Removing test on Travis
 
 ## CrEOF/doctrine2-spatial [2.0.0] Version 2 - 2020-04-01
 
 ## CrEOF/doctrine2-spatial [2.0.0-RC1] Release candidat - 2020-03-26
 
-### Added
+### Added — 2.0.0-RC1
 
-- Geometric and geographic entities implements JsonSerialization.
+* Geometric and geographic entities implements JsonSerialization.
 
 ## CrEOF/doctrine2-spatial[2.0.0-RC0] Release candidat - 2020-03-18
 
-### Added
+### Added — 2.0.0-RC0
 
-- A new documentation hosted on ReadTheDocs.
-- Adding support of PHP7.2, PHP7.3, PHP7.4,
-- Needed PHP extension added in composer.json,
-- Spatial function implementing the ISO/IEC 13249-3:2016 or [OGC Standard](https://www.ogc.org/standards/sfs) are now stored in the
+* A new documentation hosted on ReadTheDocs.
+* Adding support of PHP7.2, PHP7.3, PHP7.4,
+* Needed PHP extension added in composer.json,
+* Spatial function implementing the ISO/IEC 13249-3:2016 or [OGC Standard](https://www.ogc.org/standards/sfs) are now stored in the
   [Standard](lib/LongitudeOne/Spatial/ORM/Query/AST/Functions/Standard) directory.
-- Specific spatial function of the PostgreSql server are now store in the [PostgreSql](lib/LongitudeOne/Spatial/ORM/Query/AST/Functions/PostgreSql) directory.
-- Specific spatial function of the PostgreSql server are now store in the [MySql](lib/LongitudeOne/Spatial/ORM/Query/AST/Functions/MySql) directory.
-- Code coverage is now really at 90 percent. (CreOf code coverage was not valid because of AST functions which contained only properties),
-- AST Functions updated to avoid misconfiguration (some properties was missing),
-- AST Functions updated to detect which function was not tested,
-- A lot of spatial functions,
-- A lot of PostgreSql functions,
-- Deprecated MySql functions replaced by their new names,
-- Removing deprecations of doctrine2,
-- Project forked from creof/doctrine-spatial2.
+* Specific spatial function of the PostgreSql server are now store in the [PostgreSql](lib/LongitudeOne/Spatial/ORM/Query/AST/Functions/PostgreSql) directory.
+* Specific spatial function of the PostgreSql server are now store in the [MySql](lib/LongitudeOne/Spatial/ORM/Query/AST/Functions/MySql) directory.
+* Code coverage is now really at 90 percent. (CreOf code coverage was not valid because of AST functions which contained only properties),
+* AST Functions updated to avoid misconfiguration (some properties was missing),
+* AST Functions updated to detect which function was not tested,
+* A lot of spatial functions,
+* A lot of PostgreSql functions,
+* Deprecated MySql functions replaced by their new names,
+* Removing deprecations of doctrine2,
+* Project forked from creof/doctrine-spatial2.
 
-### Removed
+### Removed — 2.0.0-RC0
 
-- Removing support of PHP5.*, PHP7.0, PHP7.1
+* Removing support of PHP5.*, PHP7.0, PHP7.1
 
 ## CrEOF/doctrine2-spatial [1.1.1] - 2020-02-21
 
 Nota: This version was never published by creof. But the fork begins at this date.
 
-### Added
+### Added — 1.1.1
 
-- Added support for PostgreSql ST_MakeEnvelope function.
+* Added support for PostgreSql ST_MakeEnvelope function.
 
-### Changed
+### Changed — 1.1.1
 
-- Added implementation of getTypeFamily() and getSQLType() to AbstractGeometryType.
-- Rename AbstractGeometryType class to AbstractSpatialType.
-- Simplify logic in isClosed() method of AbstractLineString.
-- Updated copyright year in LICENSE.
+* Added implementation of getTypeFamily() and getSQLType() to AbstractGeometryType.
+* Rename AbstractGeometryType class to AbstractSpatialType.
+* Simplify logic in isClosed() method of AbstractLineString.
+* Updated copyright year in LICENSE.
 
-### Removed
+### Removed — 1.1.1
 
-- Unused imports from a number of classes.
+* Unused imports from a number of classes.
 
 ## CrEOF/doctrine2-spatial [1.1] - 2015-12-20
 
-### Added
+### Added — 1.1
 
-- Local phpdocs to database platform classes.
-- getMappedDatabaseTypes() method to PlatformInterface returning a unique type name used in type mapping.
-- Entity and test for setting default SRID in column definition on PostgreSQL/PostGIS.
-- Additional parameter to methods in PlatformInterface to pass DBAL type.
-- Test class OrmMockTestCase with mocked DBAL connection.
-- Test for Geography\Polygon type.
-- Test for unsupported platforms.
+* Local phpdocs to database platform classes.
+* getMappedDatabaseTypes() method to PlatformInterface returning a unique type name used in type mapping.
+* Entity and test for setting default SRID in column definition on PostgreSQL/PostGIS.
+* Additional parameter to methods in PlatformInterface to pass DBAL type.
+* Test class OrmMockTestCase with mocked DBAL connection.
+* Test for Geography\Polygon type.
+* Test for unsupported platforms.
 
-### Changed
+### Changed — 1.1
 
-- Moved database platform classes to namespace LongitudeOne\Spatial\DBAL\Platform.
-- Define exception messages where thrown in classes.
-- Pass entity class names to usesEntity() in tests instead of looking them up in an array.
-- Confirm types have not been previously added when setting up tests.
-- Geometry and Geography platform classes unified in single class for each database platform.
-- Class OrmTest renamed to OrmTestCase.
-- Refactor single use methods in AbstractGeometryType into calling method.
-- Include all test by default so tests are inadvertently skipped.
-- Changed test class names to match filenames.
+* Moved database platform classes to namespace LongitudeOne\Spatial\DBAL\Platform.
+* Define exception messages where thrown in classes.
+* Pass entity class names to usesEntity() in tests instead of looking them up in an array.
+* Confirm types have not been previously added when setting up tests.
+* Geometry and Geography platform classes unified in single class for each database platform.
+* Class OrmTest renamed to OrmTestCase.
+* Refactor single use methods in AbstractGeometryType into calling method.
+* Include all test by default so tests are inadvertently skipped.
+* Changed test class names to match filenames.
 
-### Removed
+### Removed — 1.1
 
-- Static exception messages from package exception classes.
-- getTypeFamily() method from PlatformInterface.
-- Dependency on ramsey/array_column package.
-- Empty test classes.
+* Static exception messages from package exception classes.
+* getTypeFamily() method from PlatformInterface.
+* Dependency on ramsey/array_column package.
+* Empty test classes.
 
 ## CrEOF/doctrine2-spatial [1.0.1] - 2015-12-18
 
-### Added
+### Added — 1.0.1
 
-- Dependency on creof/geo-parser.
-- Dependency on creof/wkt-parser.
-- Dependency on creof/wkb-parser.
-- Additional spatial functions support for PostgreSQL/PostGIS.
+* Dependency on creof/geo-parser.
+* Dependency on creof/wkt-parser.
+* Dependency on creof/wkb-parser.
+* Additional spatial functions support for PostgreSQL/PostGIS.
 
-### Changed
+### Changed — 1.0.1
 
-- Replace regex in AbstractPoint with parser from creof/geo-parser.
-- Use parser from creof/wkt-parser in AbstractPlatform class.
-- Use parser from creof/wkb-parser in AbstractPlatform class.
+* Replace regex in AbstractPoint with parser from creof/geo-parser.
+* Use parser from creof/wkt-parser in AbstractPlatform class.
+* Use parser from creof/wkb-parser in AbstractPlatform class.
 
-### Removed
+### Removed — 1.0.1
 
-- StringLexer and StringParser classes no longer needed.
-- BinaryReader, BinaryParser, and Utils classes no longer needed.
-- Unused expection methods from InvalidValueException.
+* StringLexer and StringParser classes no longer needed.
+* BinaryReader, BinaryParser, and Utils classes no longer needed.
+* Unused expection methods from InvalidValueException.
 
 ## CrEOF/doctrine2-spatial [1.0.0] - 2015-11-09
 
-### Added
+### Added — 1.0.0
 
-- Change log file to chronicle changes.
-- Stub TODO.md file.
-- CONTRIBUTING.md file with guidelines.
-- CrEOF\Spatial\Tests\OrmTest class to remove dependency on doctrine/orm source for tests.
-- Travis-CI repo hook and configuration.
-- CodeClimate config.
-- Test config flag "opt_mark_sql" to execute dummy query with test name before each test.
-- Test config flag "opt_use_debug_stack" to use custom stack which logs queries.
-- Numerous SQL/DQL functions for both PostgreSQL and MySQL.
-- Coveralls config.
-- MultiPolygon geometry DBAL type.
+* Change log file to chronicle changes.
+* Stub TODO.md file.
+* CONTRIBUTING.md file with guidelines.
+* CrEOF\Spatial\Tests\OrmTest class to remove dependency on doctrine/orm source for tests.
+* Travis-CI repo hook and configuration.
+* CodeClimate config.
+* Test config flag "opt_mark_sql" to execute dummy query with test name before each test.
+* Test config flag "opt_use_debug_stack" to use custom stack which logs queries.
+* Numerous SQL/DQL functions for both PostgreSQL and MySQL.
+* Coveralls config.
+* MultiPolygon geometry DBAL type.
 
-### Changed
+### Changed — 1.0.0
 
-- Minimum doctrine/orm version now 2.3.
-- All ORM tests now extend CrEOF\Spatial\Tests\OrmTest.
-- Specifying test platform through @group annotation has been deprecated. Tests now configure supported platforms in setUp(), unsupported tests are skipped.
-- Cleaned up existing test classes.
-- Replaced rhumsaa/array_column dev package dependency with ramsey/array_column. Prior has been abandoned and is no longer maintained.
-- Tests now pass string values to parameters instead of objects to avoid issues with field value conversion.
-- Documentation split up into multiple files.
-- StringLexer and StringParser now correctly handle values with exponent/scientific notation.
+* Minimum doctrine/orm version now 2.3.
+* All ORM tests now extend CrEOF\Spatial\Tests\OrmTest.
+* Specifying test platform through @group annotation has been deprecated. Tests now configure supported platforms in setUp(), unsupported tests are skipped.
+* Cleaned up existing test classes.
+* Replaced rhumsaa/array_column dev package dependency with ramsey/array_column. Prior has been abandoned and is no longer maintained.
+* Tests now pass string values to parameters instead of objects to avoid issues with field value conversion.
+* Documentation split up into multiple files.
+* StringLexer and StringParser now correctly handle values with exponent/scientific notation.
 
-### Removed
+### Removed — 1.0.0
 
-- AbstractDualGeometryDQLFunction, AbstractDualGeometryOptionalParameterDQLFunction, AbstractGeometryDQLFunction, AbstractSingleGeometryDQLFunction,
+* AbstractDualGeometryDQLFunction, AbstractDualGeometryOptionalParameterDQLFunction, AbstractGeometryDQLFunction, AbstractSingleGeometryDQLFunction,
   AbstractTripleGeometryDQLFunction, and AbstractVariableGeometryDQLFunction classes.
