@@ -139,4 +139,31 @@ class GeometryWalkerTest extends PersistOrmTestCase
 
         self::test($this->getEntityManager(), 'ST_AsText', 'ST_StartPoint', 'ST_Envelope', $straight->getId(), $angular->getId());
     }
+
+    /**
+     * Hidden spatial projections are available to SQL without entering hydrated results.
+     */
+    #[Group('geometry')]
+    public function testHiddenGeometryProjectionIsAbsentFromResults(): void
+    {
+        $straight = $this->persistStraightLineString();
+        $angular = $this->persistAngularLineString();
+
+        $query = $this->getEntityManager()->createQuery(sprintf(
+            'SELECT l.id AS fixtureId, ST_AsText(ST_StartPoint(l.lineString)) AS HIDDEN hiddenGeometry FROM %s l ORDER BY hiddenGeometry',
+            self::LINESTRING_ENTITY
+        ));
+        $query->setHint(Query::HINT_CUSTOM_OUTPUT_WALKER, GeometryWalker::class);
+
+        $result = $query->getResult();
+        static::assertIsArray($result);
+        static::assertCount(2, $result);
+        $ids = [];
+        foreach ($result as $row) {
+            static::assertIsArray($row);
+            static::assertSame(['fixtureId'], array_keys($row));
+            $ids[] = $row['fixtureId'];
+        }
+        static::assertEqualsCanonicalizing([$straight->getId(), $angular->getId()], $ids);
+    }
 }

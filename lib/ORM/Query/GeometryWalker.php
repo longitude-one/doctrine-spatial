@@ -48,8 +48,7 @@ class GeometryWalker extends SqlWalkerChild
     /**
      * Initializes the walker with the SQL AST and query metadata.
      *
-     * Doctrine 3.2+ requires the output-walker API (`OutputWalker` / `getFinalizer()`),
-     * while Doctrine 2.19 still uses the legacy `SqlWalker` contract.
+     * Supported Doctrine ORM versions use the output-walker API.
      *
      * @param Query<mixed, mixed>                                                                                                                                                                                                    $query           the parsed query
      * @param ParserResult                                                                                                                                                                                                           $parserResult    the parser result containing the RSM
@@ -70,10 +69,8 @@ class GeometryWalker extends SqlWalkerChild
      * @return string the SQL
      *
      * @throws QueryException when an error occurs during walking into the select expression
-     *
-     * DO NOT ADD a SelectExpression typehint here, because this must stay compatible with ORM ^2.19.
      */
-    public function walkSelectExpression($selectExpression): string
+    public function walkSelectExpression(SelectExpression $selectExpression): string
     {
         $expr = $selectExpression->expression;
         $sql = parent::walkSelectExpression($selectExpression);
