@@ -57,7 +57,7 @@
             "@coverage-data",
             "phpcov merge --clover .phpunit.cache/code-coverage/clover.xml --html .phpunit.cache/code-coverage/html --html-views file,class .phpunit.cache/code-coverage/"
         ],
-        "coverage-check": "@php quality/coverage-check.php .phpunit.cache/code-coverage/clover.xml",
+        "coverage-check": "@php quality/coverage-check.php .phpunit.cache/code-coverage/clover.xml 95",
         "coverage-ci": [
             "@coverage-data --no-coverage",
             "phpcov merge --clover .phpunit.cache/code-coverage/clover.xml .phpunit.cache/code-coverage/"
