@@ -19,7 +19,6 @@ declare(strict_types=1);
 namespace LongitudeOne\Spatial\ORM\Query;
 
 use Doctrine\ORM\Query\SqlOutputWalker;
-use Doctrine\ORM\Query\SqlWalker;
 
 /*
  * GeometryWalker.
@@ -29,14 +28,6 @@ use Doctrine\ORM\Query\SqlWalker;
  * @author  Derek J. Lambert <dlambert@dereklambert.com>
  * @license https://dlambert.mit-license.org MIT
  */
-// phpcs:disable Generic.Classes.DuplicateClassName,PSR1.Classes.ClassDeclaration.MultipleClasses
-if (class_exists('\Doctrine\ORM\Query\SqlOutputWalker')) {
-    abstract class SqlWalkerChild extends SqlOutputWalker
-    {
-    }
-} else {
-    abstract class SqlWalkerChild extends SqlWalker
-    {
-    }
+abstract class SqlWalkerChild extends SqlOutputWalker
+{
 }
-// phpcs:enable Generic.Classes.DuplicateClassName,PSR1.Classes.ClassDeclaration.MultipleClasses
