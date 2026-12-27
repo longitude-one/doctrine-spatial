@@ -1,8 +1,58 @@
 # Changelog
 
-<!-- markdownlint-configure-file { "MD004": false, "MD024": { "siblings_only": true } } -->
-
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
+
+## 7.0.0-RC.0 (2026-12-27)
+
+### ⚠ BREAKING CHANGES — 7.0.0-RC.0
+
+* Doctrine Spatial requires public Spatial Types objects for spatial values and hydrates immutable Spatial Types objects.
+
+### ✨ New Features — 7.0.0-RC.0
+
+* **mariadb:** preserve SRIDs for Spatial Types XY values ([0a4bd71](https://github.com/longitude-one/doctrine-spatial/commit/0a4bd71a4f2e9a136196d7a46ac4df16ea51d71b))
+* **mysql:** preserve SRIDs for supported XY spatial values ([2c56799](https://github.com/longitude-one/doctrine-spatial/commit/2c567999fccaf4ad1858eb9a131fff51c0ba0917))
+* **postgresql:** support Spatial Types values in PostGIS ([8d1cdcc](https://github.com/longitude-one/doctrine-spatial/commit/8d1cdcc5214a0f92cc9a7c36fad6119c2fb819dc))
+* replace the legacy spatial model with Spatial Types ([4f5ef9c](https://github.com/longitude-one/doctrine-spatial/commit/4f5ef9c7eb3af17857f2127c0fb91238322a072e)), references [#195](https://github.com/longitude-one/doctrine-spatial/issues/195)
+* **sqlserver:** preserve spatial SRIDs and dimensions on round trips ([b48a2cd](https://github.com/longitude-one/doctrine-spatial/commit/b48a2cd911bc2f537c6fb4080f636551687d2ad8)), references [#202](https://github.com/longitude-one/doctrine-spatial/issues/202)
+
+### 🐛 Bug Fixes — 7.0.0-RC.0
+
+* align docblock indentation for pointTypeProvider method ([ee471b1](https://github.com/longitude-one/doctrine-spatial/commit/ee471b118cd3807a73575275bf582fb8c107ecc2))
+* **dbal:** share MySQL and MariaDB hydration dispatch ([e182f08](https://github.com/longitude-one/doctrine-spatial/commit/e182f08c0d0e3441201a916291dac500a9272f2f))
+* **deps:** adopt Spatial Core 2 and stable Spatial Types ([1f57671](https://github.com/longitude-one/doctrine-spatial/commit/1f57671ceabb177c3b3bd80a7452f07f44f50ab8)), references [#195](https://github.com/longitude-one/doctrine-spatial/issues/195)
+* **mysql:** clarify unsupported spatial type errors ([59614f6](https://github.com/longitude-one/doctrine-spatial/commit/59614f65e00782e8cb1bb8ed295f0686c8e8c3fc))
+* **mysql:** Cover invalid MySQL point conversions ([0036458](https://github.com/longitude-one/doctrine-spatial/commit/0036458e1b05a6b203328e2c4867f7fc233173d1))
+* remove MariaDBPlatform specific result assertion in StEnvelopeTest ([837f38e](https://github.com/longitude-one/doctrine-spatial/commit/837f38ef0e5e0d50b61ee08408b0e6ef0f7cadcb))
+
+### ♻️ Refactoring — 7.0.0-RC.0
+
+* align geometry walker with supported ORM versions ([c780396](https://github.com/longitude-one/doctrine-spatial/commit/c78039612d78ccada7e6f7d33175d67c442cea41))
+* flatten source and test directories to be more compliant with psr4 ([2a8249a](https://github.com/longitude-one/doctrine-spatial/commit/2a8249a94cd3696c1de3956a7d546a192889bac2))
+* remove deprecated SpBuffer functions for MariaDB and MySQL ([ce38668](https://github.com/longitude-one/doctrine-spatial/commit/ce386684e484ac567ec6144a88251f626e889a2b)), closes [#155](https://github.com/longitude-one/doctrine-spatial/issues/155)
+
+### 📚 Documentation — 7.0.0-RC.0
+
+* add contribution guide and organize release configuration ([374e7f6](https://github.com/longitude-one/doctrine-spatial/commit/374e7f6a7559e2a92af3e635e94b35f18d204b27))
+
+### 🔧 Maintenance — 7.0.0-RC.0
+
+* **deps:** bump docutils from 0.20.1 to 0.23.1 in /docker/sphinx ([a55bac1](https://github.com/longitude-one/doctrine-spatial/commit/a55bac14a56a18083fdf97cee1edbed26dcea1c9))
+* remove obsolete PHPUnit configuration for MSSQL 2017 ([1afd60c](https://github.com/longitude-one/doctrine-spatial/commit/1afd60c1d52ddfa7badd05246bc85f045e1d2cef))
+* require spatial-types ^1.0.1 ([0909d9d](https://github.com/longitude-one/doctrine-spatial/commit/0909d9d146667d4485f61a007d92f024454dc705))
+* require stable spatial codecs ([21228d5](https://github.com/longitude-one/doctrine-spatial/commit/21228d5f3db789d83c89264f2b31e5b48402a341))
+* set coverage check threshold to 95% ([d32f4a6](https://github.com/longitude-one/doctrine-spatial/commit/d32f4a64b2ff039722df4cecdf070ceb8ccae95c))
+
+### 📗​ PHPUnit tests — 7.0.0-RC.0
+
+* cover PostGIS geometry round trips ([1e414d4](https://github.com/longitude-one/doctrine-spatial/commit/1e414d40a6ce25df629e173c44931c67112c5850))
+* cover spatial DQL function validation ([15d1210](https://github.com/longitude-one/doctrine-spatial/commit/15d12101af21e8a68520b7c56496e3bcf2622961))
+* make ORM query assertions order-independent ([08e1a72](https://github.com/longitude-one/doctrine-spatial/commit/08e1a724ea7225c79b1775364002c96d9fee766b))
+* make ST_SymDifference assertions order-independent ([e6debba](https://github.com/longitude-one/doctrine-spatial/commit/e6debba40f0f4cc5c1b5db59e970e335674c4857))
+* **mariadb:** cover legacy DBAL value conversions ([17341d4](https://github.com/longitude-one/doctrine-spatial/commit/17341d4edbeeb2c294a43f6c5c34e0b739471019))
+* **mssql:** add support for running tests against ms sql server ([#91](https://github.com/longitude-one/doctrine-spatial/issues/91)) ([#94](https://github.com/longitude-one/doctrine-spatial/issues/94)) ([9e36829](https://github.com/longitude-one/doctrine-spatial/commit/9e36829745ff3f55290a1a09150a6fc571c88b2a))
+* **mysql:** cover legacy and Geography round trips ([998d5b9](https://github.com/longitude-one/doctrine-spatial/commit/998d5b92c6c2efed623f6182954300d656883bfa))
+* **mysql:** cover standard point projections and family validation ([44a2037](https://github.com/longitude-one/doctrine-spatial/commit/44a2037d65c2b391f83e0777619d7df064181f80)), references [#195](https://github.com/longitude-one/doctrine-spatial/issues/195)
 
 ## [6.0.2](https://github.com/longitude-one/doctrine-spatial/compare/6.0.1...6.0.2) (2026-12-21)
 
