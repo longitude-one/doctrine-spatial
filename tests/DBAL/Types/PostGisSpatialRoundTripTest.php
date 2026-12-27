@@ -19,12 +19,17 @@ declare(strict_types=1);
 namespace LongitudeOne\Spatial\Tests\DBAL\Types;
 
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
+use LongitudeOne\Spatial\DBAL\Types\GeometryType;
+use LongitudeOne\Spatial\Exception\InvalidValueException;
 use LongitudeOne\Spatial\Tests\Fixtures\GeographyEntity;
 use LongitudeOne\Spatial\Tests\Fixtures\GeoPointSridEntity;
 use LongitudeOne\Spatial\Tests\Fixtures\SpatialTypesGeometryEntity;
 use LongitudeOne\Spatial\Tests\OrmTestCase;
+use LongitudeOne\SpatialDecoder\Strategy\EwktDecoderStrategy;
 use LongitudeOne\SpatialTypes\Types\Dimension2\Geography\PointImmutable as GeographyPoint;
 use LongitudeOne\SpatialTypes\Types\Dimension2\Geometry\PointImmutable;
+use LongitudeOne\SpatialTypes\Types\Dimension3m\Geometry\PointImmutable as PointXYM;
+use LongitudeOne\SpatialTypes\Types\Dimension3z\Geometry\PointImmutable as PointXYZ;
 use LongitudeOne\SpatialTypes\Types\Dimension4zm\Geometry\PointImmutable as PointXYZM;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -52,6 +57,38 @@ final class PostGisSpatialRoundTripTest extends OrmTestCase
     }
 
     /**
+     * Persist an empty geometry through the generic mapping.
+     *
+     * @param string $ewkt extended Well-Known Text (EWKT) representation of a geometry
+     */
+    #[DataProvider('complexGeometryProvider')]
+    public function testComplexGeometryOrmRoundTrip(string $ewkt): void
+    {
+        $value = (new EwktDecoderStrategy())->decode($ewkt);
+        $manager = $this->getEntityManager();
+        $entity = new SpatialTypesGeometryEntity();
+        $entity->setShape($value);
+        $manager->persist($entity);
+        $manager->flush();
+        $id = $entity->getId();
+        $manager->clear();
+
+        $reloaded = $manager->find(SpatialTypesGeometryEntity::class, $id);
+        self::assertInstanceOf(SpatialTypesGeometryEntity::class, $reloaded);
+        self::assertEquals($value, $reloaded->getShape());
+        self::assertSame(4326, $manager->getConnection()->fetchOne(
+            'SELECT ST_SRID(shape) FROM SpatialTypesGeometryEntity WHERE id = ?',
+            [$id],
+        ));
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function complexGeometryProvider(): iterable
+    {
+        yield 'empty point' => ['SRID=4326;POINT EMPTY'];
+    }
+
+    /**
      * Bind a Geography object with a non-default SRID in an existing lookup.
      */
     public function testGeographyRoundTripWithExplicitSrid(): void
@@ -76,11 +113,11 @@ final class PostGisSpatialRoundTripTest extends OrmTestCase
     /**
      * Verify the hydrated object and the physical coordinates and SRID independently.
      *
-     * @param null|PointImmutable|PointXYZM               $point    spatial value to persist
-     * @param array{?int, ?float, ?float, ?float, ?float} $expected expected SQL row
+     * @param null|PointImmutable|PointXYM|PointXYZ|PointXYZM $point    spatial value to persist
+     * @param array{?int, ?float, ?float, ?float, ?float}     $expected expected SQL row
      */
     #[DataProvider('geometryProvider')]
-    public function testGeometryOrmRoundTrip(PointImmutable|PointXYZM|null $point, array $expected): void
+    public function testGeometryOrmRoundTrip(PointImmutable|PointXYM|PointXYZ|PointXYZM|null $point, array $expected): void
     {
         $manager = $this->getEntityManager();
         $entity = new SpatialTypesGeometryEntity();
@@ -102,7 +139,7 @@ final class PostGisSpatialRoundTripTest extends OrmTestCase
     }
 
     /**
-     * @return iterable<string, array{null|PointImmutable|PointXYZM, array{?int, ?float, ?float, ?float, ?float}}>
+     * @return iterable<string, array{null|PointImmutable|PointXYM|PointXYZ|PointXYZM, array{?int, ?float, ?float, ?float, ?float}}>
      */
     public static function geometryProvider(): iterable
     {
@@ -111,6 +148,10 @@ final class PostGisSpatialRoundTripTest extends OrmTestCase
         yield 'default SRID' => [new PointImmutable(2, 48), [0, 2.0, 48.0, null, null]];
 
         yield 'projected SRID' => [new PointImmutable(125, 246, 3857), [3857, 125.0, 246.0, null, null]];
+
+        yield 'XYZ' => [new PointXYZ(2, 48, 9, 4326), [4326, 2.0, 48.0, 9.0, null]];
+
+        yield 'XYM' => [new PointXYM(2, 48, 15, 4326), [4326, 2.0, 48.0, null, 15.0]];
 
         yield 'XYZM' => [new PointXYZM(2, 48, 9, 15, 4326), [4326, 2.0, 48.0, 9.0, 15.0]];
     }
@@ -136,5 +177,19 @@ final class PostGisSpatialRoundTripTest extends OrmTestCase
         self::assertInstanceOf(GeoPointSridEntity::class, $geography);
         self::assertEquals(new PointImmutable(12, 345, 3857), $geometry->getShape());
         self::assertEquals(new GeographyPoint(2, 48, 4326), $geography->getPoint());
+    }
+
+    /**
+     * Document the current mapping boundary for nested collections.
+     */
+    public function testNestedCollectionIsRejected(): void
+    {
+        $collection = (new EwktDecoderStrategy())->decode(
+            'SRID=4326;GEOMETRYCOLLECTION(POINT(2 48),GEOMETRYCOLLECTION(LINESTRING EMPTY,POINT(3 49)))',
+        );
+        $this->expectException(InvalidValueException::class);
+        $this->expectExceptionMessageIsOrContains('Unsupported PostGIS Geometry type GeometryCollection.');
+
+        (new GeometryType())->convertToDatabaseValue($collection, $this->getPlatform());
     }
 }
