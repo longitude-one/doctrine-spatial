@@ -198,8 +198,8 @@ to the type without hex conversion or character decoding.
 The SQL Server persistence tests used SQL Server 2017 (14.0.3530.2),
 2022 (16.0.4335.5) and 2025 (17.0.5075.4), PHP 8.4.24, PDO_SQLSRV
 and SQLSRV 5.13.3, DBAL 4.6.0 and ORM 3.8.0. The spatial packages were
-Spatial Types 1.0.0-RC.1, Spatial Encoder 1.0.0-RC.3 and Spatial Decoder
-1.0.0-RC.2.
+Spatial Types 1.0.1, Spatial Encoder 1.0.0 and Spatial Decoder
+1.0.0.
 
 Seven examples with each geometric spatial types
 ---------------------------------------------------------------
